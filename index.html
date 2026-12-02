@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School Hub · 캐릭터 스마트 학급 통합 플랫폼</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+[data-theme=dark]{
+  --bg:#080d1a;--cd:#10182ce6;--c2:#17223d;--c3:#1f2d50;--ln:#293963;
+  --tx:#f1f5ff;--mu:#94a3c8;--ac:#6c7bff;--ac2:#ec4899;--ok:#10b981;--wn:#f59e0b;--dg:#ef4444
+}
+[data-theme=light]{
+  --bg:#f2f5fc;--cd:#fffffff0;--c2:#f6f8fe;--c3:#ebeffa;--ln:#dce3f4;
+  --tx:#161e36;--mu:#5f6c91;--ac:#4f61eb;--ac2:#db3e8f;--ok:#059669;--wn:#d97706;--dg:#dc2626
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--tx);
+  font:15px/1.6 Pretendard,system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(960px 540px at 8% -10%,#6c7bff33,transparent),
+    radial-gradient(840px 540px at 100% 4%,#ec489928,transparent),
+    var(--bg);
+}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:14px}
+h1,h2,h3,.stat b,.tag,.role button,.tabs button,.jua{font-family:Jua,Pretendard,sans-serif;font-weight:400;letter-spacing:.2px}
+h1,h2,h3{margin:0 0 6px}
+.g{background:var(--cd);backdrop-filter:blur(12px);border:1px solid var(--ln);border-radius:22px;padding:18px;box-shadow:0 12px 32px #0000001a}
+.hero{
+  background:linear-gradient(135deg,#6c7bff26,#ec48991f),var(--cd);
+  border:1px solid #6c7bff44;border-radius:22px;padding:18px
+}
+.item{background:var(--cd);backdrop-filter:blur(10px);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 6px 20px #00000010}
+.item.pinned{border-color:var(--ac);box-shadow:0 6px 22px #6c7bff1f}
+.subcard{background:var(--c2);border:1px solid var(--ln);border-radius:13px;padding:11px 13px;margin:7px 0}
+input,button,textarea,select{font:inherit;padding:9px 13px;border-radius:12px;border:1px solid var(--ln);max-width:100%}
+input,textarea,select{background:var(--c2);color:var(--tx);transition:border-color .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac)}
+textarea{width:100%;min-height:78px;margin:4px 0;resize:vertical}
+button{
+  background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;
+  cursor:pointer;border-radius:99px;padding:8px 16px;box-shadow:0 4px 14px #6c7bff38;
+  transition:transform .12s,opacity .15s,box-shadow .15s
+}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px #6c7bff4d}
+button.s{background:var(--c2);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
+button.s:hover:not(:disabled){border-color:var(--ac)}
+button.ok{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 4px 12px #10b98133}
+button.wn{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 4px 12px #f59e0b33}
+button.dg{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 12px #ef444433}
+button.sm{padding:5px 12px;font-size:13px}
+button:disabled{opacity:.42;cursor:default;transform:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.row>input,.row>select{flex:1;min-width:110px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:var(--cd);color:var(--mu);border:1px solid var(--ln);white-space:nowrap;box-shadow:none;padding:9px 15px}
+.tabs .on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;box-shadow:0 4px 14px #6c7bff40}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.stat{background:var(--cd);border:1px solid var(--ln);border-radius:18px;padding:14px;color:var(--mu);font-size:13px}
+.stat b{display:block;font-size:28px;color:var(--tx);margin-top:2px}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--c2);border:1px solid var(--ln);color:var(--mu);border-radius:99px;padding:2px 10px;font-size:12.5px}
+.tag.ac{background:#6c7bff22;border-color:#6c7bff55;color:var(--ac)}
+.tag.ok{background:#10b98122;border-color:#10b98155;color:var(--ok)}
+.tag.wn{background:#f59e0b22;border-color:#f59e0b55;color:var(--wn)}
+.tag.dg{background:#ef444422;border-color:#ef444455;color:var(--dg)}
+.bar{height:12px;border-radius:7px;background:var(--c3);overflow:hidden;border:1px solid var(--ln)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .35s ease}
+.role{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.role button{padding:34px 16px;font-size:22px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.role button small{font-family:Pretendard,sans-serif;font-size:13px;color:#ffffffdd}
+.role button:nth-child(2){background:linear-gradient(135deg,#10b981,#0ea5e9)}
+.role button:nth-child(3){background:linear-gradient(135deg,#f59e0b,#ec4899)}
+.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));font-size:24px;flex-shrink:0;box-shadow:0 4px 14px #6c7bff44;cursor:pointer;transition:transform .15s}
+.logo:hover{transform:scale(1.06)}
+
+/* 캐릭터 원클릭 로그인 카드 그리드 */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin-top:10px}
+.char-card{
+  background:var(--c2);border:2px solid var(--ln);border-radius:18px;padding:14px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;
+  cursor:pointer;transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;
+  color:var(--tx);box-shadow:none
+}
+.char-card:hover{
+  transform:translateY(-3px);border-color:var(--ac);background:var(--c3);
+  box-shadow:0 8px 22px #6c7bff30
+}
+.char-ava{
+  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(135deg,#6c7bff2e,#ec489928);border:1px solid #6c7bff44
+}
+.char-name{font-family:Jua,Pretendard,sans-serif;font-size:17px}
+.ava-pick{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+  background:var(--c2);border:2px solid var(--ln);cursor:pointer;padding:0;box-shadow:none
+}
+.ava-pick.on{border-color:var(--ac);background:#6c7bff28;transform:scale(1.08)}
+
+svg text{fill:var(--tx)}
+a{color:var(--ac);text-decoration:none}
+a:hover{text-decoration:underline}
+small,.mu{color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:8px 9px;border-bottom:1px solid var(--ln);text-align:center}
+th{color:var(--mu);font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 22px;border-radius:99px;display:none;z-index:999;font-weight:600;box-shadow:0 10px 28px #0005}
+.mo{position:fixed;inset:0;background:#000a;backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;z-index:500;padding:0}
+.sheet{background:var(--cd);width:min(600px,100%);max-height:88vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px;display:grid;gap:10px;border:1px solid var(--ln);box-shadow:0 24px 60px #0007}
+@media(min-width:600px){.mo{align-items:center;padding:16px}.sheet{border-radius:24px}}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px}
+.cal-hd{text-align:center;font-size:12px;color:var(--mu);padding:4px 0;font-weight:600}
+.cal-cell{min-height:74px;background:var(--c2);border:1px solid var(--ln);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,background .15s}
+.cal-cell:hover,.cal-cell.sel{border-color:var(--ac);background:var(--c3)}
+.cal-cell.other{opacity:.32}
+.cal-dot{font-size:11px;padding:1px 5px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){
+  .cal-cell{min-height:54px;padding:4px}
+  .cal-dot{font-size:10px;padding:1px 3px}
+}
+.ox-btn{flex:1;padding:18px;font-size:22px;border-radius:14px;background:var(--c3);color:var(--tx);border:2px solid var(--ln);box-shadow:none}
+.ox-btn.picked{border-color:var(--ac);background:#6c7bff28;color:var(--ac)}
+.link-btn{background:none;border:0;box-shadow:none;padding:0;color:var(--ac);font-weight:600;border-radius:0}
+.link-btn:hover{text-decoration:underline;transform:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+// ============================================================================
+// 1. Supabase 설정 (본인 프로젝트 URL과 Publishable Key로 교체하세요)
+// ============================================================================
+const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ============================================================================
+// 2. 유틸리티 & 전역 상태
+// ============================================================================
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = m => {
+  const t = $('#toast');
+  t.textContent = m;
+  t.style.display = 'block';
+  clearTimeout(say.h);
+  say.h = setTimeout(() => t.style.display = 'none', 2800);
+};
+const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const parseYMD = s => {
+  const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
+};
+const koDate = () => {
+  const d = new Date(Date.now() + 9 * 36e5);
+  const w = ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()];
+  return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${w})`;
+};
+const lv = x => Math.floor(Math.sqrt(Math.max(0, x) / 10)) + 1;
+const bar = (a, b) => `<div class="bar"><i style="width:${b ? Math.min(100, Math.max(0, a / b * 100)) : 0}%"></i></div>`;
+const dd = d => {
+  if (!d) return '기한 없음';
+  const t1 = parseYMD(d), t0 = parseYMD(today());
+  if (Number.isNaN(t1)) return esc(d);
+  const n = Math.round((t1 - t0) / 864e5);
+  return n < 0 ? '마감 지남' : n === 0 ? '🔥 오늘 마감' : n === 1 ? 'D-1' : 'D-' + n;
+};
+
+const AVATARS = ['🦊','🐰','🐻','🐱','🐶','🐼','🐯','🐨','🦁','🐧','🐸','🐥','🦖','🦄','🐬','🦉','🐢','🐿️','🐳','🦔','👩‍🏫','👨‍🏫','🌷','🌻'];
+
+let U = JSON.parse(localStorage.getItem('sh') || 'null');
+let DEMO = false;
+let role = null;
+let charSearch = '';
+let tab = 'home';
+let boardFilter = 'all';
+let boardQuery = '';
+let taskFilter = 'all';
+let taskQuery = '';
+let calMonth = today().slice(0, 7);
+let calSelDate = today();
+
+let taking = null;
+let quizResult = null;
+let quizTimer = null;
+let builderItems = [];
+let pickedSpeakers = [];
+let classTimer = { sec: 180, left: 180, running: false, h: null };
+
+let D = {
+  users: [], posts: [], tasks: [], subs: [], quizzes: [], qq: [],
+  attempts: [], checkins: [], slots: [], shop_items: [], coupons: [],
+  point_logs: [], polls: []
+};
+let ALL_USERS = [];
+let N = [];
+let sig = '';
+
+const isT = () => U?.user.role === 'teacher';
+const isS = () => U?.user.role === 'student';
+const isP = () => U?.user.role === 'parent';
+const TID = () => isT() ? U.user.id : U.user.teacher_id;
+const usr = id => D.users.find(u => u.id === id) || ALL_USERS.find(u => u.id === id);
+const nm = id => usr(id)?.name || '?';
+const av = id => usr(id)?.avatar || '🐣';
+const studs = () => D.users.filter(u => u.role === 'student');
+const me = () => {
+  const u = D.users.find(x => x.id === U.user.id) || U.user;
+  return u.role === 'parent' ? (D.users.find(x => x.id === u.child_id) || u) : u;
+};
+
+const streak = id => {
+  let n = 0;
+  let ts = parseYMD(today());
+  const hasDay = ms => {
+    const s = new Date(ms).toISOString().slice(0, 10);
+    return D.checkins.some(c => c.student_id === id && c.day === s);
+  };
+  if (!hasDay(ts)) ts -= 864e5;
+  while (hasDay(ts)) {
+    n++;
+    ts -= 864e5;
+  }
+  return n;
+};
+
+// ============================================================================
+// 3. 테마 & 공통 모달 헬퍼
+// ============================================================================
+window.th = () => {
+  const h = document.documentElement;
+  const next = h.dataset.theme === 'dark' ? 'light' : 'dark';
+  h.dataset.theme = next;
+  localStorage.setItem('shth', next);
+  render();
+};
+document.documentElement.dataset.theme = localStorage.getItem('shth') || 'dark';
+
+const themeBtn = () => {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  return `<button class="s sm" onclick="th()" title="화면 테마 전환">${isDark ? '☀️' : '🌙'}</button>`;
+};
+
+const modal = (title, bodyHtml, onConfirm = null, confirmLabel = '확인') => {
+  $('.mo')?.remove();
+  const m = document.createElement('div');
+  m.className = 'mo';
+  m.innerHTML = `
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="between">
+        <h3>${title}</h3>
+        <button class="s sm" onclick="this.closest('.mo').remove()">✕</button>
+      </div>
+      <div>${bodyHtml}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:6px">
+        <button class="s" onclick="this.closest('.mo').remove()">닫기</button>
+        ${onConfirm ? `<button id="mok">${confirmLabel}</button>` : ''}
+      </div>
+    </div>`;
+  m.onclick = () => m.remove();
+  document.body.appendChild(m);
+  if (onConfirm) {
+    m.querySelector('#mok').onclick = async () => {
+      try {
+        const res = await onConfirm(m);
+        if (res !== false) m.remove();
+      } catch (e) {
+        say(e.message);
+      }
+    };
+  }
+  return m;
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('.mo')?.remove();
+});
+
+// ============================================================================
+// 4. API & 실시간 동기화 (Supabase + Demo 통합)
+// ============================================================================
+const call = async (fn, a = {}) => {
+  if (DEMO) return demoCall(fn, a);
+  if (SUPABASE_URL.includes('YOUR-PROJECT')) {
+    throw Error('index.html 상단의 SUPABASE_URL과 SUPABASE_KEY를 본인 프로젝트 값으로 먼저 입력해 주세요!');
+  }
+  const { data, error } = await db.rpc(fn, { ...a, ...(U ? { p_token: U.token } : {}) });
+  if (error) {
+    if (U && /로그인이 필요/.test(error.message)) {
+      say('세션이 만료됐어요. 다시 캐릭터를 클릭해 주세요');
+      out();
+    }
+    throw error;
+  }
+  return data;
+};
+
+window.act = (fn, a = {}, ok = '') =>
+  call(fn, a)
+    .then(async r => {
+      if (ok) say(ok);
+      await load(true);
+      return r;
+    })
+    .catch(e => say(e.message));
+
+async function load(force = false) {
+  if (DEMO) return render();
+  if (!U) {
+    if (!SUPABASE_URL.includes('YOUR-PROJECT')) {
+      try {
+        const { data } = await db.from('users').select('id,name,role,avatar,teacher_id,child_id,xp,coins,team,duty').order('created_at');
+        ALL_USERS = data || [];
+      } catch {}
+    }
+    return render();
+  }
+  const t = TID();
+  const q = n => db.from(n).select('*').eq('teacher_id', t);
+  const r = await Promise.all([
+    db.from('users').select('id,name,role,avatar,teacher_id,child_id,xp,coins,team,duty').or(`id.eq.${t},teacher_id.eq.${t}`).order('created_at'),
+    q('posts').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
+    q('tasks').order('created_at', { ascending: false }),
+    q('subs'),
+    q('quizzes').order('created_at', { ascending: false }),
+    db.from('qq').select('id,quiz_id,teacher_id,qtype,body,opts,explain,sort_order').eq('teacher_id', t).order('sort_order', { ascending: true }),
+    q('attempts'),
+    q('checkins'),
+    q('slots').order('slot_date', { ascending: true, nullsFirst: false }).order('label'),
+    q('shop_items').order('price'),
+    q('coupons').order('created_at', { ascending: false }),
+    q('point_logs').order('created_at', { ascending: false }).limit(80),
+    q('polls').order('created_at', { ascending: false })
+  ]);
+  if (r[0].error) return;
+  const keys = [
+    'users', 'posts', 'tasks', 'subs', 'quizzes', 'qq',
+    'attempts', 'checkins', 'slots', 'shop_items', 'coupons', 'point_logs', 'polls'
+  ];
+  keys.forEach((k, i) => D[k] = r[i].data || []);
+  const s = JSON.stringify(D);
+  if (force || s !== sig) {
+    sig = s;
+    const focused = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+    if ((!focused && !taking) || force) render();
+  }
+}
+
+const unread = () => N.filter(n => !n.is_read).length;
+async function loadN() {
+  if (!U) return;
+  const prev = unread();
+  try {
+    N = (await call('my_notifs')) || [];
+  } catch {}
+  if (unread() !== prev && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) render();
+}
+
+db.channel('sh')
+  .on('postgres_changes', { event: '*', schema: 'public' }, () => {
+    clearTimeout(load.h);
+    load.h = setTimeout(() => load(), 250);
+  })
+  .subscribe();
+
+setInterval(() => {
+  if (!document.hidden && !DEMO && U) {
+    load();
+    loadN();
+  }
+}, 5000);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && taking) {
+    taking.leaves = (taking.leaves || 0) + 1;
+    say(`⚠️ 화면 이탈 감지 (${taking.leaves}회) · 선생님께 기록됩니다`);
+  }
+});
+
+// ============================================================================
+// 5. PIN 없는 원클릭 캐릭터 입장 & 새 캐릭터 생성
+// ============================================================================
+window.pickRole = r => {
+  role = r;
+  charSearch = '';
+  render();
+};
+
+window.enterChar = async userId => {
+  try {
+    U = await call('login_user', { p_user: userId });
+    localStorage.setItem('sh', JSON.stringify(U));
+    tab = 'home';
+    say(`${U.user.avatar || '🐣'} ${U.user.name} 캐릭터로 입장했어요!`);
+    await load(true);
+    loadN();
+  } catch (e) {
+    say(e.message);
+  }
+};
+
+window.openNewChar = () => {
+  const teachers = ALL_USERS.filter(u => u.role === 'teacher');
+  const students = ALL_USERS.filter(u => u.role === 'student');
+  const defaultAva = role === 'teacher' ? '👩‍🏫' : role === 'parent' ? '🌷' : '🦊';
+  let pickedAva = defaultAva;
+
+  const roleName = { teacher: '👩‍🏫 새 교사 캐릭터 만들기', student: '🎒 새 학생 캐릭터 만들기', parent: '👪 새 학부모 캐릭터 만들기' }[role];
+  const m = modal(roleName, `
+    <label><small>1. 캐릭터 아바타 선택</small></label>
+    <div class="row" id="ava_grid" style="margin:6px 0">
+      ${AVATARS.map(a => `<button type="button" class="ava-pick ${a === pickedAva ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}
+    </div>
+    <label><small>2. 이름 입력 (PIN 비밀번호 없이 클릭만으로 입장해요!)</small></label>
+    <input id="nc_name" maxlength="12" placeholder="${role === 'teacher' ? '예: 이선생' : role === 'parent' ? '예: 민준어머님' : '예: 김하늘'}">
+    ${role === 'student' ? `
+      <label><small>3. 담임 선생님 선택</small></label>
+      <select id="nc_tid">${teachers.map(t => `<option value="${t.id}">${esc(t.avatar)} ${esc(t.name)}</option>`).join('') || '<option value="">등록된 교사 없음</option>'}</select>
+    ` : role === 'parent' ? `
+      <label><small>3. 연결할 자녀 학생 선택</small></label>
+      <select id="nc_cid">${students.map(s => `<option value="${s.id}">${esc(s.avatar)} ${esc(s.name)}</option>`).join('') || '<option value="">등록된 학생 없음</option>'}</select>
+    ` : ''}
+  `, async () => {
+    const name = $('#nc_name').value.trim();
+    if (!name) throw Error('이름을 입력해 주세요');
+    U = await call('signup', {
+      p_role: role,
+      p_name: name,
+      p_avatar: pickedAva,
+      p_teacher: role === 'student' ? $('#nc_tid')?.value || null : null,
+      p_child_id: role === 'parent' ? $('#nc_cid')?.value || null : null
+    });
+    localStorage.setItem('sh', JSON.stringify(U));
+    tab = 'home';
+    say(`${pickedAva} ${name} 캐릭터가 생성되어 입장했어요!`);
+    await load(true);
+    loadN();
+  }, '캐릭터 생성 및 입장');
+
+  m.querySelectorAll('.ava-pick').forEach(btn => {
+    btn.onclick = () => {
+      pickedAva = btn.dataset.a;
+      m.querySelectorAll('.ava-pick').forEach(b => b.classList.toggle('on', b === btn));
+    };
+  });
+};
+
+window.openChangeAvatar = () => {
+  const cur = (D.users.find(x => x.id === U.user.id)?.avatar) || U.user.avatar || '🐣';
+  let sel = cur;
+  const m = modal('🎨 내 캐릭터 아바타 바꾸기', `
+    <div class="row" id="my_ava_grid">
+      ${AVATARS.map(a => `<button type="button" class="ava-pick ${a === sel ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}
+    </div>
+  `, () => {
+    U.user.avatar = sel;
+    localStorage.setItem('sh', JSON.stringify(U));
+    return act('update_avatar', { p_avatar: sel }, `캐릭터가 ${sel}(으)로 변경되었어요!`);
+  }, '변경하기');
+  m.querySelectorAll('.ava-pick').forEach(btn => {
+    btn.onclick = () => {
+      sel = btn.dataset.a;
+      m.querySelectorAll('.ava-pick').forEach(b => b.classList.toggle('on', b === btn));
+    };
+  });
+};
+
+window.out = () => {
+  stopQuizTimer();
+  U = null;
+  role = null;
+  DEMO = false;
+  taking = null;
+  quizResult = null;
+  N = [];
+  localStorage.removeItem('sh');
+  load();
+};
+
+function landing() {
+  const needsConfig = SUPABASE_URL.includes('YOUR-PROJECT');
+  const configNotice = needsConfig ? `
+    <div class="item" style="border-color:var(--wn)">
+      <b>⚙️ Supabase DB 연결 안내</b><br>
+      <small>현재 <code>index.html</code> 상단의 <code>SUPABASE_URL</code>과 <code>SUPABASE_KEY</code>가 기본값입니다. 본인 Supabase 프로젝트 키를 입력하고 <code>supabase_schema.sql</code>을 실행하면 20명의 학생 캐릭터와 과제·상담 데이터가 바로 나타납니다. (키 입력 전에는 아래 <b>샘플 학급 체험하기</b>로 20명 학급을 먼저 체험해 보세요!)</small>
+    </div>` : '';
+
+  if (!role) {
+    return `
+      <div class="hero between">
+        <div class="row">
+          <span class="logo">🏫</span>
+          <div>
+            <h1>School Hub</h1>
+            <small>비밀번호 없이 내 캐릭터를 클릭해 바로 입장하는 스마트 학급 플랫폼</small>
+          </div>
+        </div>
+        ${themeBtn()}
+      </div>
+      ${configNotice}
+      <div class="role">
+        <button onclick="pickRole('teacher')">👩‍🏫 교사 입장<small>담임 캐릭터 선택 · 학급 운영</small></button>
+        <button onclick="pickRole('student')">🎒 학생 입장<small>내 동물 캐릭터 클릭 · 20명 학급</small></button>
+        <button onclick="pickRole('parent')">👪 학부모 입장<small>가정통신문 서명 · 상담 예약</small></button>
+      </div>
+      <div class="grid2">
+        <div class="g">
+          <b>✨ PIN 없는 캐릭터 원클릭 입장</b>
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+            <span class="tag ac">🦊 캐릭터 카드 원클릭 로그인</span>
+            <span class="tag ok">✍️ 가정통신문 전자서명</span>
+            <span class="tag wn">🪙 학급 화폐 & 쿠폰 상점</span>
+            <span class="tag">🙋 1인 1역 & 모둠 대항전</span>
+            <span class="tag">📊 생기부/상담 AI 초안</span>
+          </div>
+        </div>
+        <div class="g between">
+          <div>
+            <b>🚀 20명 학급 원클릭 체험 모드</b><br>
+            <small>DB 연결 없이도 20명 학생과 과제·상담·퀴즈 데이터를 즉시 체험할 수 있어요.</small>
+          </div>
+          <button class="ok" onclick="demo()">샘플 학급 체험하기</button>
+        </div>
+      </div>`;
+  }
+
+  const L = { teacher: '👩‍🏫 교사 캐릭터 선택', student: '🎒 학생 캐릭터 선택 (클릭 즉시 입장)', parent: '👪 학부모 캐릭터 선택' }[role];
+  const q = charSearch.trim().toLowerCase();
+  const list = ALL_USERS
+    .filter(u => u.role === role)
+    .filter(u => !q || u.name.toLowerCase().includes(q));
+
+  return `
+    ${configNotice}
+    <div class="g">
+      <div class="between">
+        <div>
+          <h2>${L}</h2>
+          <small>비밀번호(PIN) 없이 본인 캐릭터 카드를 클릭하면 바로 입장합니다!</small>
+        </div>
+        <div class="row">
+          <button class="ok sm" onclick="openNewChar()">+ 새 캐릭터 만들기</button>
+          <button class="s sm" onclick="role=null;render()">← 역할 선택</button>
+          ${themeBtn()}
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <input value="${esc(charSearch)}" oninput="charSearch=this.value;render()" placeholder="🔍 이름 검색 (총 ${ALL_USERS.filter(u => u.role === role).length}명)">
+      </div>
+
+      <div class="char-grid">
+        ${list.map(u => {
+          const child = u.role === 'parent' ? ALL_USERS.find(x => x.id === u.child_id) : null;
+          const subBadge = u.role === 'student'
+            ? `Lv.${lv(u.xp || 0)} · ${u.team || '모둠미정'}`
+            : u.role === 'parent'
+            ? `자녀: ${child ? child.name : '-'}`
+            : '담임 선생님';
+          return `
+            <button type="button" class="char-card" onclick="enterChar('${u.id}')">
+              <div class="char-ava">${esc(u.avatar || '🐣')}</div>
+              <div class="char-name">${esc(u.name)}</div>
+              <span class="tag">${esc(subBadge)}</span>
+              ${u.role === 'student' && u.duty ? `<small>${esc(u.duty)}</small>` : ''}
+            </button>`;
+        }).join('') || `
+          <div style="grid-column:1/-1;padding:24px;text-align:center">
+            <p><small>아직 등록된 캐릭터가 없어요. 상단의 <b>[+ 새 캐릭터 만들기]</b>를 눌러 첫 캐릭터를 만들어 보세요!</small></p>
+          </div>`}
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 6. 탭 구성 & 공통 액션
+// ============================================================================
+const TABS = [
+  ['home', '🏠 홈'],
+  ['board', '📢 소통·공지'],
+  ['task', '📝 과제'],
+  ['quiz', '🧠 퀴즈·클리닉'],
+  ['cal', '📅 일정·상담'],
+  ['shop', '🪙 상점·포인트'],
+  ['att', '✅ 출석'],
+  ['stat', '📊 AI 분석'],
+  ['rank', '🏆 랭킹·학급조직'],
+  ['noti', '🔔 알림']
+];
+
+window.tb = t => {
+  if (taking && !confirm('진행 중인 퀴즈를 중단하고 이동할까요?')) return;
+  stopQuizTimer();
+  taking = null;
+  quizResult = null;
+  tab = t;
+  render();
+};
+
+const fl = u => u ? ` <a class="tag ac" href="${esc(u)}" target="_blank" rel="noopener">📎 첨부파일 보기</a>` : '';
+
+const upl = async id => {
+  const f = $('#' + id)?.files?.[0];
+  if (!f) return null;
+  if (f.size > 5e6) throw Error('5MB 이하 파일만 첨부할 수 있어요');
+  if (DEMO) return URL.createObjectURL(f);
+  say('파일 업로드 중…');
+  const p = crypto.randomUUID() + '-' + f.name.replace(/[^\w.]/g, '_');
+  const { error } = await db.storage.from('files').upload(p, f);
+  if (error) throw error;
+  return db.storage.from('files').getPublicUrl(p).data.publicUrl;
+};
+
+window.rm = (k, id) => {
+  if (confirm('정말 삭제할까요? 관련 기록도 함께 정리됩니다.')) {
+    act('item_delete', { p_kind: k, p_id: id }, '삭제했어요');
+  }
+};
+
+window.ed = (k, id) => {
+  const x = D[k].find(o => o.id === id);
+  if (!x) return;
+  if (k === 'posts') {
+    modal('게시글 수정', `<textarea id="m_txt">${esc(x.body)}</textarea>`, () => {
+      const t = $('#m_txt').value.trim();
+      if (!t) throw Error('내용을 입력해 주세요');
+      return act('item_edit', { p_kind: k, p_id: id, p_text: t }, '수정했어요');
+    });
+  } else if (k === 'tasks') {
+    modal('과제 수정', `
+      <label><small>과제 제목</small></label>
+      <input id="m_txt" value="${esc(x.title)}">
+      <label><small>상세 안내</small></label>
+      <textarea id="m_desc">${esc(x.description || '')}</textarea>
+      <label><small>마감일</small></label>
+      <input id="m_dt" type="date" value="${esc(x.due || '')}">
+    `, () => {
+      const t = $('#m_txt').value.trim();
+      if (!t) throw Error('제목을 입력해 주세요');
+      return act('item_edit', {
+        p_kind: k, p_id: id, p_text: t,
+        p_date: $('#m_dt').value || null,
+        p_extra: $('#m_desc').value.trim()
+      }, '과제를 수정했어요');
+    });
+  } else if (k === 'slots') {
+    modal('상담 슬롯 수정', `
+      <label><small>상담 일시 라벨</small></label>
+      <input id="m_txt" value="${esc(x.label)}">
+      <label><small>달력 표시 날짜</small></label>
+      <input id="m_dt" type="date" value="${esc(x.slot_date || '')}">
+      <label><small>상담 대상</small></label>
+      <select id="m_tg">
+        <option value="all" ${x.target === 'all' ? 'selected' : ''}>전체 (학생·학부모)</option>
+        <option value="parent" ${x.target === 'parent' ? 'selected' : ''}>학부모 전용</option>
+        <option value="student" ${x.target === 'student' ? 'selected' : ''}>학생 전용</option>
+      </select>
+    `, () => {
+      const t = $('#m_txt').value.trim();
+      if (!t) throw Error('일시를 입력해 주세요');
+      return act('item_edit', {
+        p_kind: k, p_id: id, p_text: t,
+        p_date: $('#m_dt').value || null,
+        p_extra: $('#m_tg').value
+      }, '슬롯을 수정했어요');
+    });
+  }
+};
+
+window.nudge = (ids, msg) => {
+  if (!ids.length) return say('알림을 보낼 대상이 없어요');
+  act('send_nudge', { p_targets: ids, p_msg: msg }, `${ids.length}명(학부모 포함)에게 알림을 보냈어요`);
+};
+
+window.nudgeAbsent = () => {
+  const tdList = D.checkins.filter(c => c.day === today());
+  const absentIds = studs().filter(s => !tdList.some(c => c.student_id === s.id)).map(s => s.id);
+  nudge(absentIds, '오늘 출석 체크를 아직 하지 않았어요!');
+};
+
+window.nudgeTask = taskId => {
+  const t = D.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const ss = D.subs.filter(s => s.task_id === taskId);
+  const unsubIds = studs().filter(st => !ss.some(s => s.student_id === st.id)).map(st => st.id);
+  nudge(unsubIds, `[${t.title}] 과제를 아직 제출하지 않았어요!`);
+};
+
+window.openToolkit = () => {
+  const S = studs();
+  const renderTool = () => {
+    const avail = S.filter(s => !pickedSpeakers.includes(s.id));
+    const min = String(Math.floor(classTimer.left / 60)).padStart(2, '0');
+    const sec = String(classTimer.left % 60).padStart(2, '0');
+    const lastId = pickedSpeakers[pickedSpeakers.length - 1];
+    return `
+      <div class="subcard">
+        <div class="between">
+          <b>🎲 중복 없는 랜덤 발표자 뽑기</b>
+          <small>남은 인원 ${avail.length}/${S.length}명</small>
+        </div>
+        <div id="pick_box" class="jua" style="font-size:28px;text-align:center;padding:16px;margin:8px 0;background:var(--cd);border-radius:14px;border:1px solid var(--ln)">
+          ${pickedSpeakers.length ? `${esc(av(lastId))} ${esc(nm(lastId))}` : '버튼을 눌러 발표자를 뽑아보세요'}
+        </div>
+        <div class="row">
+          <button id="btn_pick" style="flex:1">🎯 발표자 추첨</button>
+          <button class="s" id="btn_pick_reset">초기화</button>
+        </div>
+        ${pickedSpeakers.length ? `<small>뽑힌 순서: ${pickedSpeakers.map(id => `${av(id)}${nm(id)}`).map(esc).join(' → ')}</small>` : ''}
+      </div>
+      <div class="subcard">
+        <b>⏱️ 수업 활동 카운트다운 타이머</b>
+        <div id="tm_box" class="jua" style="font-size:36px;text-align:center;padding:12px;margin:8px 0;background:var(--cd);border-radius:14px;border:1px solid var(--ln)">
+          ${min}:${sec}
+        </div>
+        <div class="row">
+          <button class="s sm" data-sec="60">1분</button>
+          <button class="s sm" data-sec="180">3분</button>
+          <button class="s sm" data-sec="300">5분</button>
+          <button class="s sm" data-sec="600">10분</button>
+        </div>
+        <div class="row">
+          <button class="ok" id="tm_toggle" style="flex:1">${classTimer.running ? '⏸ 일시정지' : '▶ 시작'}</button>
+          <button class="s" id="tm_reset">리셋</button>
+        </div>
+      </div>`;
+  };
+
+  const m = modal('🎯 교사 수업 미니 툴킷', renderTool());
+  const bindTool = () => {
+    const box = m.querySelector('.sheet > div:nth-child(2)');
+    if (!box) return;
+    box.innerHTML = renderTool();
+    box.querySelector('#btn_pick')?.addEventListener('click', () => {
+      const avail = studs().filter(s => !pickedSpeakers.includes(s.id));
+      if (!avail.length) return say('모든 학생이 한 번씩 발표했어요! 초기화를 눌러주세요');
+      let step = 0;
+      const iv = setInterval(() => {
+        const rnd = avail[Math.floor(Math.random() * avail.length)];
+        const pb = box.querySelector('#pick_box');
+        if (pb) pb.textContent = `${rnd.avatar || '🎲'} ${rnd.name}...`;
+        if (++step >= 10) {
+          clearInterval(iv);
+          pickedSpeakers.push(rnd.id);
+          bindTool();
+        }
+      }, 60);
+    });
+    box.querySelector('#btn_pick_reset')?.addEventListener('click', () => {
+      pickedSpeakers = [];
+      bindTool();
+    });
+    box.querySelectorAll('[data-sec]').forEach(b => {
+      b.onclick = () => {
+        clearInterval(classTimer.h);
+        classTimer.running = false;
+        classTimer.sec = +b.dataset.sec;
+        classTimer.left = classTimer.sec;
+        bindTool();
+      };
+    });
+    box.querySelector('#tm_toggle')?.addEventListener('click', () => {
+      if (classTimer.running) {
+        clearInterval(classTimer.h);
+        classTimer.running = false;
+        bindTool();
+      } else {
+        if (classTimer.left <= 0) classTimer.left = classTimer.sec;
+        classTimer.running = true;
+        classTimer.h = setInterval(() => {
+          if (!document.body.contains(m)) {
+            clearInterval(classTimer.h);
+            classTimer.running = false;
+            return;
+          }
+          classTimer.left--;
+          if (classTimer.left <= 0) {
+            classTimer.left = 0;
+            classTimer.running = false;
+            clearInterval(classTimer.h);
+            say('⏰ 타이머 시간이 종료되었어요!');
+          }
+          bindTool();
+        }, 1000);
+        bindTool();
+      }
+    });
+    box.querySelector('#tm_reset')?.addEventListener('click', () => {
+      clearInterval(classTimer.h);
+      classTimer.running = false;
+      classTimer.left = classTimer.sec;
+      bindTool();
+    });
+  };
+  bindTool();
+};
+
+// ============================================================================
+// 7. 뷰 1: 홈 대시보드
+// ============================================================================
+window.openNewPoll = () => {
+  modal('📊 새 실시간 학급 투표 만들기', `
+    <label><small>투표 질문</small></label>
+    <input id="pl_q" placeholder="예: 이번 주 금요일 학급 회의 안건은?">
+    <label><small>선택지 (한 줄에 하나씩 입력)</small></label>
+    <textarea id="pl_opts" placeholder="보드게임 대회&#10;피구 리그전&#10;영화 감상"></textarea>
+  `, () => {
+    const q = $('#pl_q').value.trim();
+    const opts = $('#pl_opts').value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (!q || opts.length < 2) throw Error('질문과 최소 2개 이상의 선택지를 입력해 주세요');
+    return act('poll_create', { p_question: q, p_options: opts }, '실시간 투표를 등록했어요');
+  });
+};
+
+function renderPolls() {
+  const activePolls = D.polls.slice(0, 2);
+  if (!activePolls.length && !isT()) return '';
+  return `
+    <div class="item">
+      <div class="between">
+        <h3>🗳️ 실시간 학급 투표</h3>
+        ${isT() ? `<button class="sm" onclick="openNewPoll()">+ 새 투표</button>` : ''}
+      </div>
+      ${activePolls.map(pl => {
+        const votes = pl.votes || {};
+        const entries = Object.entries(votes);
+        const total = entries.length;
+        const myVote = votes[U.user.id];
+        return `
+          <div class="subcard">
+            <div class="between">
+              <b>${esc(pl.question)}</b>
+              <div class="row">
+                <span class="tag ${pl.is_closed ? '' : 'ok'}">${pl.is_closed ? '마감됨' : '진행 중 · ' + total + '명 참여'}</span>
+                ${isT() && !pl.is_closed ? `<button class="s sm" onclick="act('poll_close',{p_poll:'${pl.id}'},'투표를 마감했어요')">마감</button>` : ''}
+                ${isT() ? `<button class="s sm" onclick="rm('polls','${pl.id}')">✕</button>` : ''}
+              </div>
+            </div>
+            ${(pl.options || []).map((opt, idx) => {
+              const cnt = entries.filter(([, v]) => Number(v) === idx).length;
+              const pct = total ? Math.round(cnt / total * 100) : 0;
+              const mine = Number(myVote) === idx;
+              return `
+                <div style="margin:6px 0">
+                  <div class="between" style="font-size:13.5px;margin-bottom:3px">
+                    <span>${mine ? '✅ ' : ''}${esc(opt)}</span>
+                    <span><b>${cnt}표</b> (${pct}%) ${!pl.is_closed && !isP() ? `<button class="s sm" onclick="act('poll_vote',{p_poll:'${pl.id}',p_idx:${idx}},'투표 반영!')">선택</button>` : ''}</span>
+                  </div>
+                  ${bar(cnt, Math.max(1, total))}
+                </div>`;
+            }).join('')}
+          </div>`;
+      }).join('') || '<small>진행 중인 투표가 없어요. 새 투표를 만들어 보세요!</small>'}
+    </div>`;
+}
+
+function home() {
+  const m = me();
+  const S = studs();
+  const tdList = D.checkins.filter(c => c.day === today());
+  const checkedToday = tdList.some(c => c.student_id === m.id);
+
+  if (isT()) {
+    const ungraded = D.subs.filter(s => s.score == null).length;
+    const avgQuiz = D.attempts.length
+      ? Math.round(D.attempts.reduce((a, x) => a + x.score / Math.max(1, x.total), 0) / D.attempts.length * 100)
+      : 0;
+    const absent = S.filter(s => !tdList.some(c => c.student_id === s.id));
+    const reqCoupons = D.coupons.filter(c => c.status === 'requested');
+    const duties = S.filter(s => s.duty);
+
+    return `
+      <div class="hero between">
+        <div>
+          <small>${koDate()}</small>
+          <h2 style="margin-top:2px">오늘의 학급 브리핑 · 출석률 ${S.length ? Math.round(tdList.length / S.length * 100) : 0}%</h2>
+        </div>
+        <div class="row">
+          <button class="s sm" onclick="tb('rank')">👥 20명 명렬표</button>
+          <button class="sm" onclick="openToolkit()">🎯 수업도구</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="stat">전체 학생<b>${S.length}명</b></div>
+        <div class="stat">오늘 출석<b>${tdList.length}/${S.length}</b></div>
+        <div class="stat">미채점 제출<b>${ungraded}건</b></div>
+        <div class="stat">퀴즈 평균<b>${avgQuiz}%</b></div>
+        <div class="stat">상담 예약<b>${D.slots.filter(s => s.student_id).length}/${D.slots.length}</b></div>
+        <div class="stat">쿠폰 승인대기<b>${reqCoupons.length}건</b></div>
+      </div>
+
+      <div class="item">
+        <div class="between">
+          <h3>⚠️ 오늘 미출석 학생 (${absent.length}명)</h3>
+          ${absent.length ? `<button class="wn sm" onclick="nudgeAbsent()">🔔 출석 독촉 알림</button>` : ''}
+        </div>
+        <div>${absent.length ? absent.map(s => `<span class="tag dg">${esc(s.avatar || '🐣')} ${esc(s.name)}</span>`).join(' ') : '<span class="tag ok">🎉 전원 출석 완료!</span>'}</div>
+      </div>
+
+      ${reqCoupons.length ? `
+        <div class="item">
+          <h3>🎟️ 학생 쿠폰 사용 승인 요청 (${reqCoupons.length}건)</h3>
+          ${reqCoupons.map(c => `
+            <div class="subcard between">
+              <span>${esc(c.icon)} <b>${esc(av(c.student_id))} ${esc(nm(c.student_id))}</b> · ${esc(c.title)}</span>
+              <div class="row">
+                <button class="ok sm" onclick="act('coupon_approve',{p_coupon:'${c.id}',p_ok:true},'쿠폰 사용을 승인했어요')">✅ 사용 승인</button>
+                <button class="s sm" onclick="act('coupon_approve',{p_coupon:'${c.id}',p_ok:false},'요청을 반려했어요')">반려</button>
+              </div>
+            </div>`).join('')}
+        </div>` : ''}
+
+      <div class="item">
+        <div class="between">
+          <h3>🙋 오늘의 학급 1인 1역 현황 (${duties.length}/${S.length}명)</h3>
+          <button class="s sm" onclick="tb('rank')">역할 배정/순환</button>
+        </div>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">
+          ${duties.map(s => `<span class="tag ac">${esc(s.avatar || '🐣')} <b>${esc(s.name)}</b>: ${esc(s.duty)}</span>`).join('') || '<small>아직 1인 1역이 배정되지 않았어요.</small>'}
+        </div>
+      </div>
+
+      ${renderPolls()}`;
+  }
+
+  const doneT = D.subs.filter(s => s.student_id === m.id).length;
+  const todo = D.tasks.filter(t => !D.subs.some(s => s.task_id === t.id && s.student_id === m.id));
+  const curLv = lv(m.xp);
+  const prevXp = 10 * (curLv - 1) ** 2;
+  const nextXp = 10 * curLv ** 2;
+  const unsignedNotices = isP()
+    ? D.posts.filter(p => p.kind === 'notice' && p.require_sign && !(p.signed_by || []).some(x => x.parent_id === U.user.id))
+    : [];
+
+  return `
+    <div class="hero">
+      <div class="between">
+        <div>
+          <small>${koDate()}</small>
+          <h2 style="margin-top:2px">${esc(m.avatar || '🐣')} Lv.${curLv} · ${m.xp} XP <small>(다음 레벨까지 ${nextXp - m.xp} XP)</small></h2>
+        </div>
+        <div class="row">
+          <span class="tag wn">🔥 ${streak(m.id)}일 연속 출석</span>
+          <span class="tag ac">🪙 ${m.coins || 0} 코인</span>
+          ${m.team ? `<span class="tag ok">🚩 ${esc(m.team)}</span>` : ''}
+          ${m.duty ? `<span class="tag">🙋 ${esc(m.duty)}</span>` : ''}
+        </div>
+      </div>
+      <div style="margin-top:8px">${bar(m.xp - prevXp, nextXp - prevXp)}</div>
+      ${isS() ? `
+        <div class="between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--ln)">
+          <small>${checkedToday ? '오늘 출석 체크를 완료했어요! 내일도 이어가 보세요 👏' : '아직 오늘 출석 전이에요! 지금 출석하고 보상을 받으세요.'}</small>
+          <button class="${checkedToday ? 's sm' : 'ok sm'}" ${checkedToday ? 'disabled' : ''} onclick="act('check_in',{},'출석 완료! +5 XP, +30 코인')">
+            ${checkedToday ? '✅ 오늘 출석 완료' : '✅ 원클릭 출석 체크 (+30코인)'}
+          </button>
+        </div>` : ''}
+    </div>
+
+    ${unsignedNotices.length ? `
+      <div class="item" style="border-color:var(--wn)">
+        <h3>✍️ 확인 서명이 필요한 가정통신문 (${unsignedNotices.length}건)</h3>
+        ${unsignedNotices.map(p => `
+          <div class="subcard between">
+            <span>${esc(p.body.slice(0, 52))}${p.body.length > 52 ? '...' : ''}</span>
+            <button class="wn sm" onclick="act('sign_post',{p_post:'${p.id}'},'가정통신문 전자서명을 완료했어요')">✍️ 확인 서명하기</button>
+          </div>`).join('')}
+      </div>` : ''}
+
+    ${renderPolls()}
+
+    <div class="grid2">
+      <div class="item">
+        <div class="between">
+          <h3>📝 남은 과제 ${todo.length}개</h3>
+          <small>완료 ${doneT}개</small>
+        </div>
+        ${todo.map(t => `<div class="subcard between"><span>${esc(t.title)}</span><span class="tag">${dd(t.due)}</span></div>`).join('') || '<small>모든 과제를 제출했어요! 👏</small>'}
+      </div>
+      <div class="item">
+        <h3>📢 최근 공지사항</h3>
+        <p style="margin:6px 0;white-space:pre-line">${esc(D.posts.find(p => p.kind === 'notice')?.body || '등록된 공지가 없어요')}</p>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. 뷰 2: 소통·공지 & 가정통신문 전자서명
+// ============================================================================
+window.pst = k => {
+  const body = $('#pb')?.value.trim();
+  if (!body) return say('내용을 입력해 주세요');
+  const reqSign = !!$('#psign')?.checked;
+  const isPin = !!$('#ppin')?.checked;
+  upl('pf')
+    .then(u => act('post_create', { p_kind: k, p_body: body, p_file: u, p_sign: reqSign, p_pin: isPin }, '게시글을 등록했어요'))
+    .catch(e => say(e.message));
+};
+
+window.rp = id => {
+  const p = D.posts.find(x => x.id === id);
+  modal('💬 학생 질문 답변하기', `
+    <div class="subcard"><small>질문 내용</small><br>${esc(p?.body || '')}</div>
+    <textarea id="m_rep" placeholder="학생에게 따뜻한 답변을 남겨주세요">${esc(p?.reply || '')}</textarea>
+  `, () => {
+    const r = $('#m_rep').value.trim();
+    if (!r) throw Error('답변 내용을 입력해 주세요');
+    return act('reply_post', { p_post: id, p_reply: r }, '답변을 등록했어요');
+  });
+};
+
+window.viewSigns = id => {
+  const p = D.posts.find(x => x.id === id);
+  const signed = p?.signed_by || [];
+  const signedChildIds = new Set(signed.map(s => s.child_id));
+  const unsignedStuds = studs().filter(s => !signedChildIds.has(s.id));
+
+  modal('✍️ 가정통신문 학부모 서명 현황', `
+    <div class="subcard">
+      <b style="color:var(--ok)">✅ 서명 완료 (${signed.length}명)</b>
+      ${signed.map(s => `<div class="between" style="margin-top:6px"><span><b>${esc(s.child_name)}</b> 학부모 (${esc(s.parent_name)})</span><small>${new Date(s.at).toLocaleString('ko-KR')}</small></div>`).join('') || '<p><small>아직 서명한 학부모가 없어요</small></p>'}
+    </div>
+    <div class="subcard">
+      <div class="between">
+        <b style="color:var(--dg)">⏳ 미확인 학생 가정 (${unsignedStuds.length}명)</b>
+        ${unsignedStuds.length ? `<button class="wn sm" id="nudge_sign_btn">🔔 미서명 가정 알림</button>` : ''}
+      </div>
+      <div style="margin-top:6px">${unsignedStuds.map(s => `<span class="tag dg">${esc(s.avatar || '🐣')} ${esc(s.name)}</span>`).join(' ') || '<span class="tag ok">전원 확인 완료!</span>'}</div>
+    </div>
+  `);
+  $('#nudge_sign_btn')?.addEventListener('click', () => {
+    nudge(unsignedStuds.map(s => s.id), '가정통신문 확인 및 전자서명을 완료해 주세요!');
+  });
+};
+
+function board() {
+  const q = boardQuery.trim().toLowerCase();
+  const list = D.posts
+    .filter(p => boardFilter === 'all' || p.kind === boardFilter)
+    .filter(p => !q || p.body.toLowerCase().includes(q) || nm(p.author_id).toLowerCase().includes(q))
+    .sort((a, b) => (b.is_pinned ? 1 : 0) - (a.is_pinned ? 1 : 0));
+  const totalStuds = Math.max(1, studs().length);
+
+  return `
+    ${!isP() ? `
+      <div class="item">
+        <textarea id="pb" placeholder="${isT() ? '학급 공지사항이나 가정통신문 내용을 입력하세요' : '선생님께 궁금한 점을 질문해 보세요'}"></textarea>
+        <div class="between">
+          <div class="row">
+            <input type="file" id="pf">
+            ${isT() ? `
+              <label class="row" style="cursor:pointer"><input type="checkbox" id="psign"> <small>학부모 전자서명 필수</small></label>
+              <label class="row" style="cursor:pointer"><input type="checkbox" id="ppin"> <small>상단 고정</small></label>
+            ` : ''}
+          </div>
+          <button onclick="pst('${isT() ? 'notice' : 'qna'}')">${isT() ? '📢 공지 올리기' : '❓ 질문 올리기'}</button>
+        </div>
+      </div>` : ''}
+
+    <div class="between">
+      <div class="row">
+        <button class="${boardFilter === 'all' ? 'sm' : 's sm'}" onclick="boardFilter='all';render()">전체 (${D.posts.length})</button>
+        <button class="${boardFilter === 'notice' ? 'sm' : 's sm'}" onclick="boardFilter='notice';render()">📢 공지·가정통신문</button>
+        <button class="${boardFilter === 'qna' ? 'sm' : 's sm'}" onclick="boardFilter='qna';render()">❓ 학생 질문(Q&A)</button>
+      </div>
+      <input value="${esc(boardQuery)}" oninput="boardQuery=this.value;render()" placeholder="🔍 게시글·작성자 검색" style="max-width:220px">
+    </div>
+
+    ${list.map(p => {
+      const signedList = p.signed_by || [];
+      const signPct = Math.round(signedList.length / totalStuds * 100);
+      const mySigned = isP() && signedList.some(x => x.parent_id === U.user.id);
+      return `
+        <div class="item ${p.is_pinned ? 'pinned' : ''}">
+          <div class="between">
+            <div class="row">
+              ${p.is_pinned ? `<span class="tag ac">📌 고정됨</span>` : ''}
+              <span class="tag ${p.kind === 'notice' ? 'ac' : 'wn'}">${p.kind === 'notice' ? '📢 공지' : '❓ 질문'}</span>
+              <b>${esc(av(p.author_id))} ${esc(nm(p.author_id))}</b>
+              <small>${new Date(p.created_at).toLocaleDateString('ko-KR')}</small>
+            </div>
+            <div class="row">
+              ${isT() ? `<button class="s sm" onclick="act('post_toggle_pin',{p_post:'${p.id}'},'고정 상태를 변경했어요')">${p.is_pinned ? '고정해제' : '📌 고정'}</button>` : ''}
+              ${isT() && p.kind === 'qna' ? `<button class="s sm" onclick="rp('${p.id}')">💬 답변</button>` : ''}
+              ${isT() || p.author_id === U.user.id ? `<button class="s sm" onclick="ed('posts','${p.id}')">수정</button><button class="s sm" onclick="rm('posts','${p.id}')">삭제</button>` : ''}
+            </div>
+          </div>
+          <p style="margin:8px 0;white-space:pre-line">${esc(p.body)}</p>
+          ${fl(p.file_url)}
+          ${p.require_sign ? `
+            <div class="subcard">
+              <div class="between" style="margin-bottom:6px">
+                <span>✍️ 학부모 전자서명 현황: <b>${signedList.length}/${studs().length}명</b> (${signPct}%)</span>
+                ${isT() ? `<button class="s sm" onclick="viewSigns('${p.id}')">명단 상세</button>` : ''}
+                ${isP() ? (mySigned
+                  ? `<span class="tag ok">✅ 서명 완료</span>`
+                  : `<button class="wn sm" onclick="act('sign_post',{p_post:'${p.id}'},'전자서명이 완료됐어요')">✍️ 내용 확인 및 서명</button>`) : ''}
+              </div>
+              ${bar(signedList.length, totalStuds)}
+            </div>` : ''}
+          ${p.reply ? `<div class="subcard">💬 <b>선생님 답변:</b> ${esc(p.reply)}</div>` : ''}
+        </div>`;
+    }).join('') || '<div class="item"><small>표시할 게시글이 없어요.</small></div>'}`;
+}
+
+// ============================================================================
+// 9. 뷰 3: 과제 등록 · 제출 · AI 피드백 초안 채점
+// ============================================================================
+window.nt = () => {
+  modal('📝 새 과제 등록', `
+    <label><small>과제 제목</small></label>
+    <input id="m_tt" placeholder="예: 가족 소개 영어 3문장 쓰기">
+    <label><small>상세 설명 (선택)</small></label>
+    <textarea id="m_ds" placeholder="제출 방법이나 유의사항을 안내하세요"></textarea>
+    <label><small>마감일</small></label>
+    <input id="m_du" type="date" value="${today()}">
+  `, () => {
+    const t = $('#m_tt').value.trim();
+    if (!t) throw Error('과제 제목을 입력해 주세요');
+    return act('task_create', {
+      p_title: t,
+      p_desc: $('#m_ds').value.trim(),
+      p_due: $('#m_du').value || null
+    }, '새 과제를 등록했어요');
+  });
+};
+
+window.sbt = id => {
+  const body = $('#t' + id)?.value.trim() || '';
+  upl('f' + id)
+    .then(u => {
+      if (!body && !u) throw Error('과제 내용이나 파일을 입력해 주세요');
+      return act('submit_task', { p_task: id, p_body: body, p_file: u }, '과제 제출 완료! (+10 XP, +50 코인)');
+    })
+    .catch(e => say(e.message));
+};
+
+window.draft = (subText = '') => {
+  const s = Number($('#m_score')?.value ?? 0);
+  const kw = subText.trim().slice(0, 22);
+  const quote = kw ? `"${kw}${subText.length > 22 ? '...' : ''}" 부분이 인상적이에요. ` : '';
+  $('#m_fb').value = s >= 90
+    ? `참 잘했어요! ${quote}핵심 내용을 정확하게 이해하고 성실하게 작성했습니다. 다음 과제도 기대할게요!`
+    : s >= 75
+    ? `잘했어요! ${quote}전반적인 흐름이 아주 좋습니다. 세부 표현을 한 번 더 다듬으면 더욱 완성도 높은 글이 될 거예요.`
+    : `끝까지 도전해 줘서 고마워요! 배운 핵심 개념을 다시 한 번 복습한 뒤 보완해 보면 훨씬 좋아질 거예요. 선생님이 응원합니다!`;
+};
+
+window.gr = (taskId, studentId) => {
+  const sub = D.subs.find(s => s.task_id === taskId && s.student_id === studentId);
+  if (!sub) return;
+  modal(`✅ 과제 채점 · ${esc(av(studentId))} ${esc(nm(studentId))}`, `
+    <div class="subcard">
+      <small>학생 제출 내용</small>
+      <p style="margin:4px 0;white-space:pre-line">${esc(sub.body || '(첨부파일 제출)')}</p>
+      ${fl(sub.file_url)}
+    </div>
+    <label><small>점수 (0~100점 · 80점↑ 보너스 XP/코인 지급)</small></label>
+    <input id="m_score" type="number" min="0" max="100" value="${sub.score ?? 95}">
+    <div class="between">
+      <label><small>피드백 메시지</small></label>
+      <button type="button" class="s sm" id="ai_fb_btn">✨ AI 피드백 초안 생성</button>
+    </div>
+    <textarea id="m_fb" placeholder="칭찬과 개선 피드백을 입력하세요">${esc(sub.feedback || '')}</textarea>
+  `, () => {
+    const sc = Number($('#m_score').value);
+    if (Number.isNaN(sc) || sc < 0 || sc > 100) throw Error('점수는 0~100 사이 숫자로 입력해 주세요');
+    return act('grade_sub', {
+      p_task: taskId, p_student: studentId,
+      p_score: sc, p_fb: $('#m_fb').value.trim()
+    }, '채점을 완료했어요');
+  });
+  $('#ai_fb_btn').onclick = () => draft(sub.body || '');
+};
+
+function task() {
+  const m = me();
+  const S = studs();
+  const q = taskQuery.trim().toLowerCase();
+  const list = D.tasks
+    .filter(t => !q || t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q))
+    .filter(t => {
+      if (taskFilter === 'todo') return !D.subs.some(s => s.task_id === t.id && s.student_id === m.id);
+      if (taskFilter === 'open') return !t.due || parseYMD(t.due) >= parseYMD(today());
+      return true;
+    });
+
+  return `
+    <div class="between">
+      <div class="row">
+        <button class="${taskFilter === 'all' ? 'sm' : 's sm'}" onclick="taskFilter='all';render()">전체 (${D.tasks.length})</button>
+        <button class="${taskFilter === 'open' ? 'sm' : 's sm'}" onclick="taskFilter='open';render()">진행 중</button>
+        ${!isT() ? `<button class="${taskFilter === 'todo' ? 'sm' : 's sm'}" onclick="taskFilter='todo';render()">미제출만</button>` : ''}
+      </div>
+      <div class="row">
+        <input value="${esc(taskQuery)}" oninput="taskQuery=this.value;render()" placeholder="🔍 과제 검색" style="max-width:190px">
+        ${isT() ? `<button onclick="nt()">+ 새 과제 등록</button>` : ''}
+      </div>
+    </div>
+
+    ${list.map(t => {
+      const ss = D.subs.filter(s => s.task_id === t.id);
+      const unsubmitted = S.filter(st => !ss.some(s => s.student_id === st.id));
+      let bodyHtml = '';
+
+      if (isT()) {
+        bodyHtml = `
+          <div style="margin:6px 0">
+            <div class="between" style="margin-bottom:4px">
+              <small>제출 현황: <b>${ss.length}/${S.length}명</b> (${S.length ? Math.round(ss.length / S.length * 100) : 0}%)</small>
+              ${unsubmitted.length ? `<button class="wn sm" onclick="nudgeTask('${t.id}')">🔔 미제출자(${unsubmitted.length}명) 독촉</button>` : '<span class="tag ok">전원 제출 완료</span>'}
+            </div>
+            ${bar(ss.length, Math.max(1, S.length))}
+          </div>
+          ${ss.map(s => `
+            <div class="subcard between">
+              <div>
+                <b>${esc(av(s.student_id))} ${esc(nm(s.student_id))}</b>: ${esc(s.body)} ${fl(s.file_url)}
+                ${s.score != null ? `<br><span class="tag ok">${s.score}점</span> <small>${esc(s.feedback || '')}</small>` : ''}
+              </div>
+              <button class="s sm" onclick="gr('${t.id}','${s.student_id}')">${s.score != null ? '재채점' : '채점하기'}</button>
+            </div>`).join('') || '<small>아직 제출한 학생이 없어요.</small>'}`;
+      } else {
+        const s = ss.find(x => x.student_id === m.id);
+        if (s) {
+          bodyHtml = `
+            <div class="subcard">
+              <span class="tag ok">✅ 제출 완료</span> ${esc(s.body)} ${fl(s.file_url)}
+              ${s.score != null
+                ? `<div style="margin-top:6px"><span class="tag ac">획득 점수: ${s.score}점</span> <b>${esc(s.feedback || '')}</b></div>`
+                : `<div style="margin-top:4px"><small>선생님 채점 대기 중이에요</small></div>`}
+            </div>`;
+        } else if (isS()) {
+          bodyHtml = `
+            <textarea id="t${t.id}" placeholder="과제 답안을 입력하세요"></textarea>
+            <div class="between">
+              <input type="file" id="f${t.id}">
+              <button onclick="sbt('${t.id}')">📤 과제 제출 (+10 XP)</button>
+            </div>`;
+        } else {
+          bodyHtml = `<small class="tag dg">자녀가 아직 제출하지 않았어요</small>`;
+        }
+      }
+
+      return `
+        <div class="item">
+          <div class="between">
+            <div class="row">
+              <h3>${esc(t.title)}</h3>
+              <span class="tag">${dd(t.due)}</span>
+            </div>
+            ${isT() ? `<div class="row"><button class="s sm" onclick="ed('tasks','${t.id}')">수정</button><button class="s sm" onclick="rm('tasks','${t.id}')">삭제</button></div>` : ''}
+          </div>
+          ${t.description ? `<p style="margin:4px 0"><small>${esc(t.description)}</small></p>` : ''}
+          ${bodyHtml}
+        </div>`;
+    }).join('') || '<div class="item"><small>표시할 과제가 없어요.</small></div>'}`;
+}
+
+// ============================================================================
+// 10. 뷰 4: 복합 퀴즈 빌더 & 타이머 응시 & 오답 클리닉
+// ============================================================================
+function ensureBuilder() {
+  if (!builderItems.length) {
+    builderItems = [{ qtype: 'mc', body: '', opts: ['', '', '', ''], answer: '', explain: '' }];
+  }
+}
+
+window.addBuilderItem = (qtype = 'mc') => {
+  builderItems.push({
+    qtype,
+    body: '',
+    opts: qtype === 'ox' ? ['O', 'X'] : qtype === 'mc' ? ['', '', '', ''] : [],
+    answer: qtype === 'ox' ? 'O' : '',
+    explain: ''
+  });
+  render();
+};
+
+window.moveBuilderItem = (idx, dir) => {
+  syncBuilder();
+  const target = idx + dir;
+  if (target < 0 || target >= builderItems.length) return;
+  [builderItems[idx], builderItems[target]] = [builderItems[target], builderItems[idx]];
+  render();
+};
+
+window.rmBuilderItem = idx => {
+  syncBuilder();
+  builderItems.splice(idx, 1);
+  ensureBuilder();
+  render();
+};
+
+window.syncBuilder = () => {
+  builderItems.forEach((it, i) => {
+    const qt = $(`#bq_t_${i}`)?.value;
+    if (qt) it.qtype = qt;
+    it.body = $(`#bq_b_${i}`)?.value ?? it.body;
+    it.explain = $(`#bq_e_${i}`)?.value ?? it.explain;
+    if (it.qtype === 'mc') {
+      it.opts = [0, 1, 2, 3].map(k => $(`#bq_o_${i}_${k}`)?.value ?? '');
+      const picked = document.querySelector(`input[name="bq_a_${i}"]:checked`);
+      if (picked) it.answer = it.opts[Number(picked.value)] || '';
+    } else if (it.qtype === 'ox') {
+      it.opts = ['O', 'X'];
+      it.answer = $(`#bq_ox_${i}`)?.value || 'O';
+    } else {
+      it.opts = [];
+      it.answer = $(`#bq_sh_${i}`)?.value ?? '';
+    }
+  });
+};
+
+window.aiQuiz = () => {
+  const tx = $('#qsrc')?.value.trim() || '';
+  const words = [...new Set((tx.match(/[A-Za-z가-힣]{3,}/g) || []))];
+  const sents = tx.split(/(?<=[.!?])\s+|\n/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 4);
+  if (sents.length < 2 || words.length < 4) {
+    return say('3단어 이상 포함된 문장 2개 이상을 붙여 넣어 주세요');
+  }
+  builderItems = sents.slice(0, 5).map((s, idx) => {
+    const candidates = (s.match(/[A-Za-z가-힣]{3,}/g) || []).sort((a, b) => b.length - a.length);
+    const target = candidates[0] || words[0];
+    const blanked = s.replace(target, '____');
+    if (idx % 3 === 1) {
+      const isTrue = idx % 2 === 1;
+      const fake = words.find(w => w !== target) || '예외';
+      return {
+        qtype: 'ox',
+        body: `다음 설명이 본문 내용과 일치하면 O, 다르면 X를 고르세요: "${isTrue ? s : s.replace(target, fake)}"`,
+        opts: ['O', 'X'],
+        answer: isTrue ? 'O' : 'X',
+        explain: `본문 원문: ${s}`
+      };
+    } else if (idx % 3 === 2) {
+      return {
+        qtype: 'short',
+        body: `빈칸에 알맞은 핵심 단어를 쓰세요: ${blanked}`,
+        opts: [],
+        answer: target,
+        explain: `정답은 '${target}'입니다.`
+      };
+    } else {
+      const distractors = words.filter(w => w !== target).sort(() => Math.random() - 0.5).slice(0, 3);
+      while (distractors.length < 3) distractors.push('보기' + (distractors.length + 1));
+      const opts = [target, ...distractors].sort(() => Math.random() - 0.5);
+      return {
+        qtype: 'mc',
+        body: `빈칸에 들어갈 말로 알맞은 것은? ${blanked}`,
+        opts,
+        answer: target,
+        explain: `원문 문장: "${s}"`
+      };
+    }
+  });
+  say(`AI가 객관식·O/X·단답형 혼합 ${builderItems.length}문항 초안을 생성했어요!`);
+  render();
+};
+
+window.saveQuiz = () => {
+  syncBuilder();
+  const title = $('#qt')?.value.trim() || '학급 퀴즈';
+  const limit = Number($('#qlim')?.value || 0);
+  const due = $('#qdue')?.value || null;
+  const clean = builderItems
+    .map(it => ({
+      qtype: it.qtype,
+      body: it.body.trim(),
+      opts: it.qtype === 'mc' ? it.opts.map(x => x.trim()).filter(Boolean) : it.opts,
+      answer: it.answer.trim(),
+      explain: it.explain.trim()
+    }))
+    .filter(it => it.body && it.answer);
+
+  if (!clean.length) return say('최소 1개 이상의 문항과 정답을 입력해 주세요');
+  act('quiz_create', { p_title: title, p_items: clean, p_limit: limit, p_due: due }, '복합 퀴즈를 등록했어요')
+    .then(() => {
+      builderItems = [];
+      render();
+    });
+};
+
+function stopQuizTimer() {
+  if (quizTimer) {
+    clearInterval(quizTimer);
+    quizTimer = null;
+  }
+}
+
+window.startQuiz = (quizId, clinicIds = null) => {
+  const z = D.quizzes.find(x => x.id === quizId);
+  if (!z) return;
+  stopQuizTimer();
+  quizResult = null;
+  taking = {
+    quizId,
+    clinicIds,
+    totalSec: clinicIds ? 0 : (z.time_limit || 0),
+    leftSec: clinicIds ? 0 : (z.time_limit || 0),
+    leaves: 0,
+    answers: {}
+  };
+  if (taking.totalSec > 0) {
+    quizTimer = setInterval(() => {
+      if (!taking) return stopQuizTimer();
+      taking.leftSec--;
+      const barEl = $('#q_tbar');
+      const txtEl = $('#q_ttxt');
+      if (barEl) barEl.style.width = `${Math.max(0, taking.leftSec / taking.totalSec * 100)}%`;
+      if (txtEl) txtEl.textContent = `${taking.leftSec}초 남음`;
+      if (taking.leftSec <= 0) {
+        stopQuizTimer();
+        say('⏰ 제한시간이 종료되어 자동 제출됩니다!');
+        submitQuiz(true);
+      }
+    }, 1000);
+  }
+  render();
+};
+
+window.startClinicFromResult = () => {
+  if (!quizResult) return;
+  const wrongIds = quizResult.details.filter(d => !d.is_correct).map(d => d.qid);
+  if (wrongIds.length) startQuiz(quizResult.quizId, wrongIds);
+};
+
+window.startClinicFromAttempt = quizId => {
+  const mine = D.attempts.find(a => a.quiz_id === quizId && a.student_id === me().id);
+  if (mine?.wrong_ids?.length) startQuiz(quizId, mine.wrong_ids);
+};
+
+window.pickAns = (qid, val) => {
+  if (!taking) return;
+  taking.answers[qid] = val;
+  render();
+};
+
+window.pickOpt = (qid, optIdx) => {
+  const q = D.qq.find(x => x.id === qid);
+  if (q && q.opts?.[optIdx] !== undefined) pickAns(qid, q.opts[optIdx]);
+};
+
+window.submitQuiz = async (auto = false) => {
+  if (!taking) return;
+  const qs = D.qq.filter(x => x.quiz_id === taking.quizId && (!taking.clinicIds || taking.clinicIds.includes(x.id)));
+  qs.forEach(q => {
+    if (q.qtype === 'short') {
+      const el = $(`#sh_${q.id}`);
+      if (el) taking.answers[q.id] = el.value;
+    }
+  });
+  const unanswered = qs.filter(q => !String(taking.answers[q.id] || '').trim()).length;
+  if (!auto && unanswered > 0 && !confirm(`아직 풀지 않은 문제가 ${unanswered}개 있어요. 그대로 제출할까요?`)) {
+    return;
+  }
+  stopQuizTimer();
+  const payload = {
+    p_quiz: taking.quizId,
+    p_ans: taking.answers,
+    p_leaves: taking.leaves,
+    p_clinic: !!taking.clinicIds
+  };
+  try {
+    const res = await call('take_quiz', payload);
+    quizResult = { quizId: taking.quizId, isClinic: !!taking.clinicIds, ...res };
+    taking = null;
+    say(`${res.score}/${res.total} 정답! 상세 오답 노트를 확인하세요`);
+    await load(true);
+  } catch (e) {
+    say(e.message);
+  }
+};
+
+function quiz() {
+  const m = me();
+  ensureBuilder();
+
+  if (quizResult) {
+    const wrongs = quizResult.details.filter(d => !d.is_correct);
+    return `
+      <div class="item">
+        <div class="between">
+          <h2>📊 ${quizResult.isClinic ? '오답 클리닉 복습 결과' : '퀴즈 채점 & 오답 노트'}</h2>
+          <span class="tag ac">${quizResult.score} / ${quizResult.total} 정답</span>
+        </div>
+        <p><small>${wrongs.length ? `틀린 문제 ${wrongs.length}개를 아래 해설과 함께 복습하고 오답 클리닉에 재도전해 보세요!` : '🎉 모든 문제를 맞혔어요! 완벽합니다!'}</small></p>
+        ${quizResult.details.map((d, i) => `
+          <div class="subcard" style="border-left:4px solid ${d.is_correct ? 'var(--ok)' : 'var(--dg)'}">
+            <div class="between">
+              <b>Q${i + 1}. ${esc(d.body)}</b>
+              <span class="tag ${d.is_correct ? 'ok' : 'dg'}">${d.is_correct ? '⭕ 정답' : '❌ 오답'}</span>
+            </div>
+            <div style="margin-top:4px;font-size:13.5px">
+              내 답: <b>${esc(d.user_ans || '(미입력)')}</b> · 정답: <b style="color:var(--ok)">${esc(d.correct_ans)}</b>
+              ${d.explain ? `<br><small>💡 해설: ${esc(d.explain)}</small>` : ''}
+            </div>
+          </div>`).join('')}
+        <div class="row" style="margin-top:10px">
+          ${wrongs.length ? `<button class="wn" onclick="startClinicFromResult()">🩺 틀린 문제(${wrongs.length}개)만 오답 클리닉 재도전</button>` : ''}
+          <button class="s" onclick="quizResult=null;render()">퀴즈 목록으로</button>
+        </div>
+      </div>`;
+  }
+
+  if (taking) {
+    const qs = D.qq.filter(x => x.quiz_id === taking.quizId && (!taking.clinicIds || taking.clinicIds.includes(x.id)));
+    return `
+      <div class="item">
+        <div class="between">
+          <h3>${taking.clinicIds ? '🩺 오답 클리닉 집중 복습' : '🧠 퀴즈 응시 중'}</h3>
+          <div class="row">
+            ${taking.leaves ? `<span class="tag dg">이탈 ${taking.leaves}회</span>` : ''}
+            ${taking.totalSec > 0 ? `<span class="tag wn" id="q_ttxt">${taking.leftSec}초 남음</span>` : '<span class="tag">시간 제한 없음</span>'}
+          </div>
+        </div>
+        ${taking.totalSec > 0 ? `<div class="bar" style="margin:8px 0"><i id="q_tbar" style="width:${taking.leftSec / taking.totalSec * 100}%"></i></div>` : ''}
+        ${qs.map((q, idx) => {
+          const cur = taking.answers[q.id] || '';
+          let inputUi = '';
+          if (q.qtype === 'ox') {
+            inputUi = `
+              <div class="row" style="margin-top:8px">
+                <button type="button" class="ox-btn ${cur === 'O' ? 'picked' : ''}" onclick="pickAns('${q.id}','O')">⭕ O</button>
+                <button type="button" class="ox-btn ${cur === 'X' ? 'picked' : ''}" onclick="pickAns('${q.id}','X')">❌ X</button>
+              </div>`;
+          } else if (q.qtype === 'short') {
+            inputUi = `<input id="sh_${q.id}" value="${esc(cur)}" oninput="taking.answers['${q.id}']=this.value" placeholder="정답 단어를 입력하세요" style="width:100%;margin-top:6px">`;
+          } else {
+            inputUi = (q.opts || []).map((o, oIdx) => `
+              <label class="subcard row" style="cursor:pointer">
+                <input type="radio" name="${q.id}" ${cur === o ? 'checked' : ''} onchange="pickOpt('${q.id}',${oIdx})">
+                <span>${esc(o)}</span>
+              </label>`).join('');
+          }
+          return `
+            <div class="subcard">
+              <div class="row"><span class="tag">${q.qtype === 'ox' ? 'O/X' : q.qtype === 'short' ? '단답형' : '객관식'}</span> <b>${idx + 1}. ${esc(q.body)}</b></div>
+              ${inputUi}
+            </div>`;
+        }).join('')}
+        <div class="row" style="margin-top:10px">
+          <button onclick="submitQuiz(false)">✅ 답안 제출 및 채점</button>
+          <button class="s" onclick="tb('quiz')">취소</button>
+        </div>
+      </div>`;
+  }
+
+  return `
+    ${isT() ? `
+      <div class="item">
+        <h3>✨ AI & 카드형 복합 퀴즈 출제 빌더</h3>
+        <div class="row">
+          <input id="qt" placeholder="퀴즈 제목 (예: 6단원 핵심 개념 확인)">
+          <select id="qlim">
+            <option value="0">제한시간 없음</option>
+            <option value="60">1분 (60초)</option>
+            <option value="180">3분 (180초)</option>
+            <option value="300">5분 (300초)</option>
+          </select>
+          <input id="qdue" type="date" title="예정일">
+        </div>
+        <textarea id="qsrc" placeholder="교과서 본문이나 읽기 지문을 붙여넣으면 AI가 객관식·O/X·단답형 혼합 문제를 자동 생성해요"></textarea>
+        <div class="row">
+          <button class="s sm" onclick="aiQuiz()">✨ AI 지문 자동 출제</button>
+          <button class="s sm" onclick="syncBuilder();addBuilderItem('mc')">+ 객관식</button>
+          <button class="s sm" onclick="syncBuilder();addBuilderItem('ox')">+ O/X</button>
+          <button class="s sm" onclick="syncBuilder();addBuilderItem('short')">+ 단답형</button>
+        </div>
+        ${builderItems.map((it, i) => `
+          <div class="subcard">
+            <div class="between">
+              <div class="row">
+                <b>문항 ${i + 1}</b>
+                <select id="bq_t_${i}" onchange="syncBuilder();render()">
+                  <option value="mc" ${it.qtype === 'mc' ? 'selected' : ''}>객관식 4지선다</option>
+                  <option value="ox" ${it.qtype === 'ox' ? 'selected' : ''}>O / X 퀴즈</option>
+                  <option value="short" ${it.qtype === 'short' ? 'selected' : ''}>단답형 주관식</option>
+                </select>
+              </div>
+              <div class="row">
+                <button class="s sm" ${i === 0 ? 'disabled' : ''} onclick="moveBuilderItem(${i},-1)" title="위로">▲</button>
+                <button class="s sm" ${i === builderItems.length - 1 ? 'disabled' : ''} onclick="moveBuilderItem(${i},1)" title="아래로">▼</button>
+                <button class="s sm" onclick="rmBuilderItem(${i})">삭제</button>
+              </div>
+            </div>
+            <input id="bq_b_${i}" value="${esc(it.body)}" placeholder="문제를 입력하세요" style="width:100%;margin:4px 0">
+            ${it.qtype === 'mc' ? `
+              <div class="grid2">
+                ${[0, 1, 2, 3].map(k => `
+                  <div class="row">
+                    <input type="radio" name="bq_a_${i}" value="${k}" ${it.opts[k] && it.opts[k] === it.answer ? 'checked' : ''} title="정답 선택">
+                    <input id="bq_o_${i}_${k}" value="${esc(it.opts[k] || '')}" placeholder="보기 ${k + 1}">
+                  </div>`).join('')}
+              </div>
+              <small>정답 보기 왼쪽 동그라미를 체크하세요.</small>
+            ` : it.qtype === 'ox' ? `
+              <div class="row">
+                <small>정답:</small>
+                <select id="bq_ox_${i}">
+                  <option value="O" ${it.answer === 'O' ? 'selected' : ''}>⭕ O</option>
+                  <option value="X" ${it.answer === 'X' ? 'selected' : ''}>❌ X</option>
+                </select>
+              </div>
+            ` : `
+              <input id="bq_sh_${i}" value="${esc(it.answer)}" placeholder="정답 단어 입력 (띄어쓰기 무관 자동 채점)" style="width:100%">
+            `}
+            <input id="bq_e_${i}" value="${esc(it.explain)}" placeholder="오답 노트 해설 (선택)" style="width:100%;margin-top:4px">
+          </div>`).join('')}
+        <button onclick="saveQuiz()" style="margin-top:6px">🚀 퀴즈 등록하기</button>
+      </div>` : ''}
+
+    ${D.quizzes.map(z => {
+      const qCount = D.qq.filter(q => q.quiz_id === z.id).length;
+      const at = D.attempts.filter(a => a.quiz_id === z.id);
+      const mine = at.find(a => a.student_id === m.id);
+      const avg = at.length ? Math.round(at.reduce((s, a) => s + a.score / Math.max(1, a.total), 0) / at.length * 100) : 0;
+
+      return `
+        <div class="item">
+          <div class="between">
+            <div class="row">
+              <h3>${esc(z.title)}</h3>
+              <span class="tag">${qCount}문항</span>
+              ${z.time_limit ? `<span class="tag wn">⏱ ${z.time_limit}초</span>` : ''}
+              ${z.due ? `<span class="tag">${dd(z.due)}</span>` : ''}
+            </div>
+            ${isT() ? `<button class="s sm" onclick="rm('quizzes','${z.id}')">삭제</button>` : ''}
+          </div>
+          ${isT() ? `
+            <small>응시 ${at.length}명 · 반 평균 <b>${avg}%</b></small>
+            <div style="margin-top:4px">${at.map(a => `<span class="tag ${a.tab_leaves ? 'dg' : ''}">${esc(av(a.student_id))} ${esc(nm(a.student_id))} ${a.score}/${a.total}${a.tab_leaves ? ` (이탈 ${a.tab_leaves})` : ''}</span>`).join(' ') || '<small>아직 응시한 학생이 없어요</small>'}</div>
+          ` : mine ? `
+            <div class="between" style="margin-top:6px">
+              <span class="tag ok">완료 · 내 점수 ${mine.score}/${mine.total}</span>
+              ${(mine.wrong_ids || []).length && isS() ? `<button class="wn sm" onclick="startClinicFromAttempt('${z.id}')">🩺 오답 클리닉 (${mine.wrong_ids.length}문항)</button>` : ''}
+            </div>
+          ` : isS() ? `
+            <button onclick="startQuiz('${z.id}')" style="margin-top:6px">▶ 퀴즈 시작하기</button>
+          ` : `<small class="tag">미응시</small>`}
+        </div>`;
+    }).join('') || '<div class="item"><small>등록된 퀴즈가 없어요.</small></div>'}`;
+}
+
+// ============================================================================
+// 11. 뷰 5: 월간 통합 학급 캘린더 + 상담 예약
+// ============================================================================
+window.shiftMonth = delta => {
+  const [y, m] = calMonth.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  render();
+};
+
+window.openAddSlot = () => {
+  modal('📅 새 상담 시간 슬롯 등록', `
+    <div class="row">
+      <div><label><small>상담 날짜</small></label><input id="sl_dt" type="date" value="${calSelDate || today()}"></div>
+      <div><label><small>시작 시각</small></label><input id="sl_tm" type="time" value="14:30"></div>
+    </div>
+    <label><small>표시 라벨 (자동 조합 또는 직접 수정)</small></label>
+    <input id="sl_lbl" placeholder="예: 12/05 14:30 (20분)">
+    <label><small>상담 대상 구분</small></label>
+    <select id="sl_tg">
+      <option value="parent">👪 학부모 상담 전용</option>
+      <option value="student">🎒 학생 상담 전용</option>
+      <option value="all">전체 (학부모·학생 모두 가능)</option>
+    </select>
+  `, () => {
+    const dt = $('#sl_dt').value || null;
+    const tm = $('#sl_tm').value || '';
+    const autoLabel = dt ? `${dt.slice(5).replace('-', '/')} ${tm}`.trim() : '';
+    const l = $('#sl_lbl').value.trim() || autoLabel;
+    if (!l) throw Error('상담 날짜 또는 라벨을 입력해 주세요');
+    return act('slot_add', { p_label: l, p_target: $('#sl_tg').value, p_date: dt }, '상담 슬롯을 추가했어요');
+  });
+};
+
+window.openBookSlot = slotId => {
+  const sl = D.slots.find(s => s.id === slotId);
+  if (!sl) return;
+  modal(`💬 상담 예약 · ${esc(sl.label)}`, `
+    <label><small>상담 희망 주제</small></label>
+    <select id="bk_tp">
+      <option value="학습 및 과제 지도">📚 학습 및 과제 지도</option>
+      <option value="교우관계 및 학교생활">🤝 교우관계 및 학교생활</option>
+      <option value="진로 및 적성 상담">🧭 진로 및 적성 상담</option>
+      <option value="가정 연계 및 기타">🏡 가정 연계 및 기타</option>
+    </select>
+    <label><small>선생님께 미리 전할 메모 (선택)</small></label>
+    <textarea id="bk_nt" placeholder="상담하고 싶은 구체적인 내용을 간단히 적어주세요"></textarea>
+  `, () => act('slot_book', {
+    p_slot: slotId,
+    p_topic: $('#bk_tp').value,
+    p_note: $('#bk_nt').value.trim()
+  }, '상담 예약이 완료되었어요'));
+};
+
+function cal() {
+  const [y, m] = calMonth.split('-').map(Number);
+  const firstDay = new Date(y, m - 1, 1).getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < firstDay; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push(`${calMonth}-${String(d).padStart(2, '0')}`);
+  }
+
+  const eventsByDate = {};
+  const pushEv = (dt, badge, title) => {
+    if (!dt) return;
+    (eventsByDate[dt] = eventsByDate[dt] || []).push({ badge, title });
+  };
+  D.tasks.forEach(t => pushEv(t.due, '📝', `과제 마감: ${t.title}`));
+  D.quizzes.forEach(z => pushEv(z.due, '🧠', `퀴즈: ${z.title}`));
+  D.slots.forEach(s => {
+    let dt = s.slot_date;
+    if (!dt) {
+      const m1 = s.label.match(/(\d{1,2})\/(\d{1,2})/);
+      const m2 = s.label.match(/(\d{1,2})월\s*(\d{1,2})일/);
+      const match = m1 || m2;
+      if (match) dt = `${y}-${match[1].padStart(2, '0')}-${match[2].padStart(2, '0')}`;
+    }
+    if (dt) pushEv(dt, '💬', `상담 ${s.label}${s.student_id ? ` (${nm(s.student_id)})` : ''}`);
+  });
+  if (!isT()) {
+    D.checkins.filter(c => c.student_id === me().id).forEach(c => pushEv(c.day, '✅', '출석 체크 완료'));
+  }
+
+  const selEvents = eventsByDate[calSelDate] || [];
+  const childId = me().id;
+
+  return `
+    <div class="item">
+      <div class="between">
+        <h3>🗓️ ${y}년 ${m}월 통합 학급 캘린더</h3>
+        <div class="row">
+          <button class="s sm" onclick="shiftMonth(-1)">◀ 이전</button>
+          <button class="s sm" onclick="calMonth=today().slice(0,7);calSelDate=today();render()">오늘</button>
+          <button class="s sm" onclick="shiftMonth(1)">다음 ▶</button>
+        </div>
+      </div>
+      <div class="cal-grid">
+        ${['일', '월', '화', '수', '목', '금', '토'].map(w => `<div class="cal-hd">${w}</div>`).join('')}
+        ${cells.map(dt => {
+          if (!dt) return `<div class="cal-cell other"></div>`;
+          const evs = eventsByDate[dt] || [];
+          return `
+            <div class="cal-cell ${dt === calSelDate ? 'sel' : ''}" onclick="calSelDate='${dt}';render()">
+              <div class="between">
+                <b style="font-size:13px;color:${dt === today() ? 'var(--ac)' : 'inherit'}">${Number(dt.slice(8))}</b>
+                ${dt === today() ? '<small style="color:var(--ac)">오늘</small>' : ''}
+              </div>
+              ${evs.slice(0, 2).map(e => `<div class="cal-dot" style="background:var(--cd)">${e.badge} ${esc(e.title)}</div>`).join('')}
+              ${evs.length > 2 ? `<small>+${evs.length - 2}건</small>` : ''}
+            </div>`;
+        }).join('')}
+      </div>
+      <div class="subcard" style="margin-top:10px">
+        <b>📌 ${calSelDate} 상세 일정 (${selEvents.length}건)</b>
+        ${selEvents.map(e => `<div style="margin-top:4px">${e.badge} ${esc(e.title)}</div>`).join('') || '<p><small>선택한 날짜에 등록된 일정이 없어요.</small></p>'}
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="between">
+        <h3>💬 교사 · 학생 · 학부모 상담 예약</h3>
+        ${isT() ? `<button class="sm" onclick="openAddSlot()">+ 상담 슬롯 추가</button>` : ''}
+      </div>
+      ${D.slots.map(s => {
+        const tgLabel = s.target === 'parent' ? '👪 학부모 전용' : s.target === 'student' ? '🎒 학생 전용' : '전체';
+        const isMine = s.student_id === childId;
+        const canBook = !s.student_id && !isT() && (s.target === 'all' || (s.target === 'parent' && isP()) || (s.target === 'student' && isS()));
+        return `
+          <div class="subcard between">
+            <div>
+              <span class="tag">${tgLabel}</span>
+              <b>${esc(s.label)}</b>
+              ${s.student_id
+                ? `<span class="tag ok">✅ 예약됨${isT() || isMine ? ` · ${esc(av(s.student_id))} ${esc(nm(s.student_id))}` : ''}</span>`
+                : `<span class="tag ac">예약 가능</span>`}
+              ${(isT() || isMine) && s.topic ? `<div style="margin-top:4px"><small>주제: <b>${esc(s.topic)}</b>${s.note ? ` · 메모: ${esc(s.note)}` : ''}</small></div>` : ''}
+            </div>
+            <div class="row">
+              ${canBook ? `<button class="sm" onclick="openBookSlot('${s.id}')">예약하기</button>` : ''}
+              ${isMine ? `<button class="s sm" onclick="act('slot_cancel',{p_slot:'${s.id}'},'예약을 취소했어요')">예약 취소</button>` : ''}
+              ${isT() ? `<button class="s sm" onclick="ed('slots','${s.id}')">수정</button><button class="s sm" onclick="rm('slots','${s.id}')">✕</button>` : ''}
+            </div>
+          </div>`;
+      }).join('') || '<small>개설된 상담 시간이 없어요.</small>'}
+    </div>`;
+}
+
+// ============================================================================
+// 12. 뷰 6: 학급 화폐 상점 · 쿠폰함 · 포인트 이력 로그
+// ============================================================================
+window.openNewItem = () => {
+  modal('🛒 학급 상점 상품 등록', `
+    <label><small>아이콘 이모지</small></label>
+    <input id="sh_ic" value="🎟️" maxlength="4">
+    <label><small>상품명</small></label>
+    <input id="sh_tt" placeholder="예: 급식 우선 줄서기 권 / 숙제 1회 패스권">
+    <div class="row">
+      <div><label><small>가격 (코인)</small></label><input id="sh_pr" type="number" min="10" value="150"></div>
+      <div><label><small>초기 재고</small></label><input id="sh_st" type="number" min="1" value="10"></div>
+    </div>
+  `, () => {
+    const title = $('#sh_tt').value.trim();
+    const price = Number($('#sh_pr').value);
+    const stock = Number($('#sh_st').value);
+    if (!title || price <= 0) throw Error('상품명과 가격을 확인해 주세요');
+    return act('shop_create', {
+      p_title: title,
+      p_icon: $('#sh_ic').value.trim() || '🎟️',
+      p_price: price,
+      p_stock: stock
+    }, '상점 상품을 등록했어요');
+  });
+};
+
+window.openBonus = () => {
+  const S = studs();
+  if (!S.length) return say('등록된 학생이 없어요');
+  modal('🎁 수시 칭찬 XP · 코인 보너스 지급', `
+    <label><small>대상 학생</small></label>
+    <select id="bn_st">${S.map(s => `<option value="${s.id}">${esc(s.avatar || '🐣')} ${esc(s.name)} (현재 ${s.coins || 0}코인)</option>`).join('')}</select>
+    <div class="row">
+      <div><label><small>지급 XP</small></label><input id="bn_xp" type="number" value="15"></div>
+      <div><label><small>지급 코인</small></label><input id="bn_cn" type="number" value="100"></div>
+    </div>
+    <label><small>지급 사유</small></label>
+    <input id="bn_rs" placeholder="예: 학급 환경 정리 솔선수범">
+  `, () => act('bonus_grant', {
+    p_student: $('#bn_st').value,
+    p_xp: Number($('#bn_xp').value || 0),
+    p_coins: Number($('#bn_cn').value || 0),
+    p_reason: $('#bn_rs').value.trim() || '선생님 특별 칭찬'
+  }, '보너스를 지급했어요'));
+};
+
+function shop() {
+  const m = me();
+  const myCoupons = D.coupons.filter(c => c.student_id === m.id);
+  const myLogs = isT() ? D.point_logs.slice(0, 20) : D.point_logs.filter(l => l.student_id === m.id).slice(0, 20);
+
+  return `
+    <div class="item between">
+      <div>
+        <h3>🪙 학급 화폐 상점 & 보상 센터</h3>
+        <small>${isT() ? '학생들의 노력으로 모은 코인을 의미 있는 학급 특권으로 교환해 주세요.' : `${esc(m.name)}의 보유 잔액: ${m.coins || 0} 코인`}</small>
+      </div>
+      ${isT() ? `
+        <div class="row">
+          <button class="ok sm" onclick="openBonus()">🎁 보너스 지급</button>
+          <button class="sm" onclick="openNewItem()">+ 상품 등록</button>
+        </div>` : `<span class="tag ac" style="font-size:15px">🪙 ${m.coins || 0} 코인</span>`}
+    </div>
+
+    <div class="grid2">
+      ${D.shop_items.map(it => `
+        <div class="item between">
+          <div>
+            <div style="font-size:24px">${esc(it.icon)} <b class="jua" style="font-size:18px">${esc(it.title)}</b></div>
+            <small>가격: <b>${it.price} 코인</b> · 남은 수량: <b>${it.stock}개</b></small>
+          </div>
+          ${isT()
+            ? `<div class="row"><button class="s sm" onclick="act('shop_restock',{p_item:'${it.id}',p_delta:5},'재고 5개를 추가했어요')">+5 재고</button><button class="s sm" onclick="rm('shop_items','${it.id}')">삭제</button></div>`
+            : isS()
+            ? `<button class="sm" ${(it.stock <= 0 || (m.coins || 0) < it.price) ? 'disabled' : ''} onclick="act('shop_buy',{p_item:'${it.id}'},'쿠폰을 구매했어요! 내 쿠폰함을 확인하세요')">${it.stock <= 0 ? '품절' : '구매하기'}</button>`
+            : ''}
+        </div>`).join('') || '<div class="item"><small>등록된 상점 상품이 없어요.</small></div>'}
+    </div>
+
+    ${!isT() ? `
+      <div class="item">
+        <h3>🎟️ 내 쿠폰함 (${myCoupons.length}장)</h3>
+        ${myCoupons.map(c => `
+          <div class="subcard between">
+            <span>${esc(c.icon)} <b>${esc(c.title)}</b></span>
+            ${c.status === 'owned' && isS()
+              ? `<button class="wn sm" onclick="act('coupon_use',{p_coupon:'${c.id}'},'선생님께 쿠폰 사용을 요청했어요')">사용 요청</button>`
+              : `<span class="tag ${c.status === 'used' ? '' : 'wn'}">${c.status === 'used' ? '사용 완료' : c.status === 'requested' ? '선생님 승인 대기 중' : '보유 중'}</span>`}
+          </div>`).join('') || '<small>아직 보유한 쿠폰이 없어요.</small>'}
+      </div>` : ''}
+
+    <div class="item">
+      <h3>📜 최근 XP · 코인 변동 내역</h3>
+      ${myLogs.map(l => `
+        <div class="subcard between">
+          <span>${isT() ? `<b>${esc(av(l.student_id))} ${esc(nm(l.student_id))}</b> · ` : ''}${esc(l.reason)}</span>
+          <div class="row">
+            ${l.xp_delta ? `<span class="tag ac">${l.xp_delta > 0 ? '+' : ''}${l.xp_delta} XP</span>` : ''}
+            ${l.coin_delta ? `<span class="tag ${l.coin_delta > 0 ? 'ok' : 'dg'}">${l.coin_delta > 0 ? '+' : ''}${l.coin_delta} 코인</span>` : ''}
+          </div>
+        </div>`).join('') || '<small>변동 내역이 아직 없어요.</small>'}
+    </div>`;
+}
+
+// ============================================================================
+// 13. 뷰 7: 출석부
+// ============================================================================
+function att() {
+  const m = me();
+  const days = [...Array(7)].map((_, i) => new Date(Date.now() + 9 * 36e5 - i * 864e5).toISOString().slice(0, 10)).reverse();
+  const mine = D.checkins.some(c => c.student_id === m.id && c.day === today());
+
+  const rows = studs().map(s => {
+    const total = D.checkins.filter(c => c.student_id === s.id).length;
+    return `
+      <tr>
+        <td style="text-align:left">
+          ${isT()
+            ? `<button class="link-btn" onclick="openStudentReport('${s.id}')">${esc(s.avatar || '🐣')} ${esc(s.name)}</button>`
+            : `${esc(s.avatar || '🐣')} ${esc(s.name)}`}
+        </td>
+        ${days.map(d => `<td>${D.checkins.some(c => c.student_id === s.id && c.day === d) ? '✅' : '·'}</td>`).join('')}
+        <td><b>${total}일</b></td>
+        <td>🔥 ${streak(s.id)}</td>
+      </tr>`;
+  }).join('');
+
+  return `
+    ${isS() ? `
+      <div class="item between">
+        <div>
+          <b>오늘 날짜: ${today()}</b><br>
+          <small>매일 출석 체크 시 +5 XP와 +30 학급 코인이 지급됩니다.</small>
+        </div>
+        <button ${mine ? 'disabled' : ''} onclick="act('check_in',{},'출석 완료! +5 XP, +30 코인')">${mine ? '오늘 출석 완료 ✅' : '✅ 오늘 출석하기'}</button>
+      </div>` : ''}
+    <div class="item" style="overflow-x:auto">
+      <div class="between">
+        <h3>📅 최근 7일 학급 출석 현황</h3>
+        ${isT() ? '<small>학생 이름을 클릭하면 개별 AI 학습 리포트를 볼 수 있어요</small>' : ''}
+      </div>
+      <table style="margin-top:8px">
+        <tr><th style="text-align:left">이름</th>${days.map(d => `<th>${d.slice(5)}</th>`).join('')}<th>누적</th><th>연속</th></tr>
+        ${rows}
+      </table>
+    </div>`;
+}
+
+// ============================================================================
+// 14. 뷰 8: AI 학습 분석 · 개별 학생 리포트 · 생기부/상담 문구 생성
+// ============================================================================
+window.openStudentReport = sid => {
+  const s = studs().find(x => x.id === sid);
+  if (!s) return;
+  const attCnt = D.checkins.filter(c => c.student_id === sid).length;
+  const stSubs = D.subs.filter(x => x.student_id === sid);
+  const graded = stSubs.filter(x => x.score != null);
+  const subAvg = graded.length ? Math.round(graded.reduce((a, x) => a + x.score, 0) / graded.length) : 0;
+  const stAtts = D.attempts.filter(x => x.student_id === sid);
+  const quizAvg = stAtts.length ? Math.round(stAtts.reduce((a, x) => a + x.score / Math.max(1, x.total), 0) / stAtts.length * 100) : 0;
+  const missingCnt = Math.max(0, D.tasks.length - stSubs.length);
+
+  const attDesc = streak(sid) >= 5
+    ? `연속 ${streak(sid)}일 출석을 이어갈 만큼 기본 생활 습관이 매우 성실하며`
+    : attCnt >= 3
+    ? `꾸준한 출석 태도로 학급 일과에 안정적으로 참여하며`
+    : `출석 및 일과 참여 독려가 필요한 편이나`;
+  const dutyDesc = s.duty ? ` 학급 '${s.duty}' 역할을 책임감 있게 수행하고,` : '';
+  const taskDesc = missingCnt === 0 && graded.length
+    ? `모든 과제를 기한 내 성실히 제출하고 평균 ${subAvg}점의 우수한 성취를 보임.`
+    : missingCnt > 0
+    ? `과제 ${missingCnt}건이 미제출 상태이므로 단계별 학습 안내를 통해 성취감을 높여줄 필요가 있음.`
+    : `주어진 학습 활동에 차분히 참여함.`;
+  const quizDesc = stAtts.length
+    ? ` 형성평가 퀴즈 평균 정답률 ${quizAvg}%를 기록하며 개념 이해도를 확인함.`
+    : '';
+  const draftText = `${s.name} 학생은 ${attDesc}${dutyDesc} ${taskDesc}${quizDesc}`;
+
+  modal(`🧠 AI 개별 학습 분석 리포트 · ${esc(s.avatar || '🐣')} ${esc(s.name)}`, `
+    <div class="grid">
+      <div class="stat">레벨 / XP<b>Lv.${lv(s.xp)} (${s.xp})</b></div>
+      <div class="stat">누적 / 연속출석<b>${attCnt}일 / 🔥${streak(s.id)}</b></div>
+      <div class="stat">과제 평균<b>${graded.length ? subAvg + '점' : '-'}</b></div>
+      <div class="stat">퀴즈 평균<b>${stAtts.length ? quizAvg + '%' : '-'}</b></div>
+    </div>
+    <div class="subcard">
+      <div class="between">
+        <b>✍️ 생활기록부 · 학부모 상담 기초자료 초안</b>
+        <button class="s sm" id="cp_rep">📋 문구 복사</button>
+      </div>
+      <textarea id="rep_txt" style="margin-top:6px">${esc(draftText)}</textarea>
+      <small>출석률, 1인 1역, 과제 성취도, 퀴즈 정답률 데이터를 종합해 자동 생성된 문장입니다.</small>
+    </div>
+  `);
+  $('#cp_rep').onclick = () => {
+    navigator.clipboard?.writeText($('#rep_txt').value);
+    say('상담/생기부 문구를 클립보드에 복사했어요');
+  };
+};
+
+const chart = (t, L, Vs, mx = Math.max(1, ...Vs)) => `
+  <div class="item">
+    <h3>${t}</h3>
+    <div style="overflow-x:auto">
+      <svg viewBox="0 0 ${Math.max(L.length, 3) * 56 + 14} 130" width="100%" style="min-width:${L.length * 56}px">
+        ${Vs.map((v, i) => {
+          const h = v / mx * 76;
+          return `
+            <rect x="${12 + i * 56}" y="${94 - h}" width="36" height="${h}" rx="8" fill="${['#6c7bff', '#ec4899', '#10b981', '#f59e0b'][i % 4]}"/>
+            <text x="${30 + i * 56}" y="${88 - h}" font-size="11" text-anchor="middle">${v}</text>
+            <text x="${30 + i * 56}" y="114" font-size="10.5" text-anchor="middle">${esc(L[i])}</text>`;
+        }).join('')}
+      </svg>
+    </div>
+  </div>`;
+
+const last7 = () => [...Array(7)].map((_, i) => new Date(Date.now() + 9 * 36e5 - (6 - i) * 864e5).toISOString().slice(0, 10));
+const qavg = z => {
+  const a = D.attempts.filter(x => x.quiz_id === z.id);
+  return a.length ? Math.round(a.reduce((s, x) => s + x.score / Math.max(1, x.total), 0) / a.length * 100) : 0;
+};
+
+window.csv = () => {
+  const rows = [['이름', '모둠', '1인1역', 'XP', '보유코인', '누적출석', '과제제출', '과제평균', '퀴즈평균%']];
+  studs().forEach(s => {
+    const ss = D.subs.filter(x => x.student_id === s.id && x.score != null);
+    const at = D.attempts.filter(x => x.student_id === s.id);
+    rows.push([
+      s.name, s.team || '', s.duty || '', s.xp, s.coins || 0,
+      D.checkins.filter(c => c.student_id === s.id).length,
+      D.subs.filter(x => x.student_id === s.id).length,
+      ss.length ? Math.round(ss.reduce((a, x) => a + x.score, 0) / ss.length) : '',
+      at.length ? Math.round(at.reduce((a, x) => a + x.score / Math.max(1, x.total), 0) / at.length * 100) : ''
+    ]);
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = 'school-hub-report.csv';
+  a.click();
+};
+
+const badges = m => {
+  const c = D.checkins.filter(x => x.student_id === m.id).length;
+  const t = D.subs.filter(x => x.student_id === m.id).length;
+  const cp = D.coupons.filter(x => x.student_id === m.id).length;
+  return [
+    [c >= 1, '🌱 첫 출석'],
+    [streak(m.id) >= 5, '🔥 5일 연속'],
+    [t >= 3, '📝 과제 3개'],
+    [D.attempts.some(a => a.student_id === m.id && a.score === a.total), '🧠 퀴즈 만점'],
+    [cp >= 1, '🛒 첫 상점쇼핑'],
+    [lv(m.xp) >= 5, '🏅 Lv.5 달성']
+  ].map(([ok, lbl]) => `<span class="tag ${ok ? 'ok' : ''}" style="opacity:${ok ? 1 : .35}">${lbl}</span>`).join(' ');
+};
+
+window.nudgeRisk = () => {
+  const d = last7();
+  const riskIds = studs().filter(s =>
+    d.filter(x => D.checkins.some(c => c.student_id === s.id && c.day === x)).length <= 2 ||
+    D.tasks.filter(t => !D.subs.some(x => x.task_id === t.id && x.student_id === s.id)).length >= 2
+  ).map(s => s.id);
+  nudge(riskIds, '출석과 미제출 과제를 확인해 주세요! 선생님이 응원합니다 😊');
+};
+
+function stat() {
+  const d = last7();
+  const S = studs();
+  const L7 = d.map(x => x.slice(5));
+
+  if (isT()) {
+    const bins = [0, 0, 0, 0, 0];
+    D.subs.filter(s => s.score != null).forEach(s => bins[s.score < 60 ? 0 : s.score < 70 ? 1 : s.score < 80 ? 2 : s.score < 90 ? 3 : 4]++);
+    const top = [...S].sort((a, b) => b.xp - a.xp).slice(0, 5);
+    const risk = S.filter(s =>
+      d.filter(x => D.checkins.some(c => c.student_id === s.id && c.day === x)).length <= 2 ||
+      D.tasks.filter(t => !D.subs.some(x => x.task_id === t.id && x.student_id === s.id)).length >= 2
+    );
+
+    return `
+      <div class="item">
+        <div class="between">
+          <h3>🧠 학생별 AI 종합 분석 & 생기부 초안 생성</h3>
+          <button class="s sm" onclick="csv()">📥 전체 성적 CSV 다운로드</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          ${S.map(s => `<button class="s sm" onclick="openStudentReport('${s.id}')">${esc(s.avatar || '🐣')} ${esc(s.name)}</button>`).join('') || '<small>학생이 없어요</small>'}
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="between">
+          <h3>👀 학습 관리가 필요한 학생 (${risk.length}명)</h3>
+          ${risk.length ? `<button class="wn sm" onclick="nudgeRisk()">🔔 일괄 격려 알림</button>` : ''}
+        </div>
+        <div style="margin-top:4px">${risk.map(s => `<span class="tag dg">${esc(s.avatar || '🐣')} ${esc(s.name)}</span>`).join(' ') || '<span class="tag ok">모든 학생이 양호해요!</span>'}</div>
+        <small>기준: 최근 7일 출석 2회 이하 또는 미제출 과제 2개 이상</small>
+      </div>
+
+      <div class="grid2">
+        ${chart('최근 7일 출석 인원(명)', L7, d.map(x => D.checkins.filter(c => c.day === x).length))}
+        ${chart('과제 점수 분포(명)', ['~59', '60대', '70대', '80대', '90+'], bins)}
+        ${chart('퀴즈별 반 평균(%)', D.quizzes.map(z => z.title.slice(0, 6)), D.quizzes.map(qavg), 100)}
+        ${chart('누적 XP TOP 5', top.map(s => s.name), top.map(s => s.xp))}
+      </div>`;
+  }
+
+  const m = me();
+  const my = z => {
+    const a = D.attempts.find(x => x.quiz_id === z.id && x.student_id === m.id);
+    return a ? Math.round(a.score / Math.max(1, a.total) * 100) : 0;
+  };
+  return `
+    <div class="item">
+      <h3>🏅 획득 배지 컬렉션</h3>
+      <div style="margin-top:6px">${badges(m)}</div>
+    </div>
+    <div class="grid2">
+      ${chart('최근 7일 출석 기록', L7, d.map(x => D.checkins.some(c => c.student_id === m.id && c.day === x) ? 1 : 0), 1)}
+      ${chart('내 퀴즈 정답률(%)', D.quizzes.map(z => z.title.slice(0, 6)), D.quizzes.map(my), 100)}
+      ${chart('퀴즈 반 평균(%)', D.quizzes.map(z => z.title.slice(0, 6)), D.quizzes.map(qavg), 100)}
+      ${chart('내 과제 점수', D.tasks.map(t => t.title.slice(0, 6)), D.tasks.map(t => D.subs.find(s => s.task_id === t.id && s.student_id === m.id)?.score ?? 0), 100)}
+    </div>`;
+}
+
+// ============================================================================
+// 15. 뷰 9: 랭킹 · 모둠 대항전 · 1인 1역 배정 · 학급 캐릭터 명렬표
+// ============================================================================
+const DEFAULT_DUTIES = ['칠판 지우개', '우유 당번', '에너지 지킴이', '도서 정리', '알림장 도우미', '환경 지킴이', '급식 도우미', '체육 용품 정리', '태블릿 충전', '분리수거 도우미'];
+
+window.autoTeams = () => {
+  const sorted = [...studs()].sort((a, b) => b.xp - a.xp);
+  if (!sorted.length) return;
+  const teams = ['1모둠', '2모둠', '3모둠', '4모둠'];
+  const map = {};
+  sorted.forEach((s, i) => {
+    const round = Math.floor(i / 4);
+    const idx = round % 2 === 0 ? (i % 4) : (3 - (i % 4));
+    map[s.id] = teams[idx];
+  });
+  act('team_assign', { p_map: map }, 'XP 기준 균등 스네이크 드래프트로 4개 모둠을 배정했어요');
+};
+
+window.openTeamEdit = () => {
+  const S = studs();
+  modal('🚩 학생별 모둠 수동 배정', `
+    ${S.map(s => `
+      <div class="between" style="margin:6px 0">
+        <b>${esc(s.avatar || '🐣')} ${esc(s.name)}</b>
+        <select id="tm_${s.id}" style="width:140px">
+          <option value="">미배정</option>
+          ${['1모둠', '2모둠', '3모둠', '4모둠'].map(t => `<option value="${t}" ${s.team === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>`).join('')}
+  `, () => {
+    const map = {};
+    S.forEach(s => map[s.id] = $('#tm_' + s.id).value);
+    return act('team_assign', { p_map: map }, '모둠 배정을 저장했어요');
+  });
+};
+
+window.rotateDuties = () => {
+  const S = studs();
+  if (!S.length) return;
+  const map = {};
+  const offset = Math.floor(Math.random() * DEFAULT_DUTIES.length);
+  S.forEach((s, i) => {
+    map[s.id] = DEFAULT_DUTIES[(i + offset) % DEFAULT_DUTIES.length];
+  });
+  act('duty_assign', { p_map: map }, '학급 1인 1역을 자동 순환 배정했어요');
+};
+
+window.openDutyEdit = () => {
+  const S = studs();
+  modal('🙋 학급 1인 1역 개별 배정', `
+    ${S.map(s => `
+      <div class="between" style="margin:6px 0">
+        <b>${esc(s.avatar || '🐣')} ${esc(s.name)}</b>
+        <input id="dt_${s.id}" value="${esc(s.duty || '')}" placeholder="예: 우유 당번" style="width:180px">
+      </div>`).join('')}
+  `, () => {
+    const map = {};
+    S.forEach(s => map[s.id] = $('#dt_' + s.id).value.trim());
+    return act('duty_assign', { p_map: map }, '1인 1역 배정을 저장했어요');
+  });
+};
+
+function rank() {
+  const S = studs();
+  const R = [...S].sort((a, b) => b.xp - a.xp);
+  const maxXp = Math.max(1, R[0]?.xp || 1);
+  const medals = ['🥇', '🥈', '🥉'];
+
+  const teamNames = ['1모둠', '2모둠', '3모둠', '4모둠'];
+  const teamStats = teamNames.map(tn => {
+    const members = R.filter(s => s.team === tn);
+    const sumXp = members.reduce((a, x) => a + x.xp, 0);
+    return { name: tn, members, sumXp };
+  }).sort((a, b) => b.sumXp - a.sumXp);
+  const maxTeamXp = Math.max(1, teamStats[0]?.sumXp || 1);
+
+  return `
+    <div class="item">
+      <div class="between">
+        <h3>🚩 실시간 모둠 대항전</h3>
+        ${isT() ? `
+          <div class="row">
+            <button class="s sm" onclick="autoTeams()">🎲 자동 균등 배정</button>
+            <button class="s sm" onclick="openTeamEdit()">✏️ 모둠 수정</button>
+          </div>` : ''}
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        ${teamStats.map((tm, i) => `
+          <div class="subcard">
+            <div class="between">
+              <b>${medals[i] || '🚩'} ${tm.name} (${tm.members.length}명)</b>
+              <span class="tag ac">총 ${tm.sumXp} XP</span>
+            </div>
+            <div style="margin:6px 0">${bar(tm.sumXp, maxTeamXp)}</div>
+            <small>${tm.members.map(m => `${m.avatar || '🐣'}${esc(m.name)}`).join(', ') || '배정된 학생 없음'}</small>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="between">
+        <h3>🙋 학급 1인 1역 배정표</h3>
+        ${isT() ? `
+          <div class="row">
+            <button class="s sm" onclick="rotateDuties()">🔄 역할 자동 순환</button>
+            <button class="s sm" onclick="openDutyEdit()">✏️ 개별 지정</button>
+          </div>` : ''}
+      </div>
+      <div class="grid" style="margin-top:8px">
+        ${S.map(s => `
+          <div class="subcard">
+            <b>${esc(s.avatar || '🐣')} ${esc(s.name)}</b><br>
+            <span class="tag ${s.duty ? 'ok' : ''}" style="margin-top:4px">${esc(s.duty || '미배정')}</span>
+          </div>`).join('') || '<small>등록된 학생이 없어요.</small>'}
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="between">
+        <h3>🏆 개인 명예의 전당</h3>
+        <small>출석 +5 · 과제 +10 · 고득점 +5~10 · 퀴즈 +3</small>
+      </div>
+      ${R.map((s, i) => `
+        <div class="subcard row">
+          <b style="width:28px">${medals[i] || (i + 1)}</b>
+          <b style="min-width:85px">${esc(s.avatar || '🐣')} ${esc(s.name)}</b>
+          <span class="tag">Lv.${lv(s.xp)}</span>
+          ${s.team ? `<span class="tag ok">${esc(s.team)}</span>` : ''}
+          ${s.duty ? `<span class="tag ac">${esc(s.duty)}</span>` : ''}
+          <span style="flex:1;min-width:80px">${bar(s.xp, maxXp)}</span>
+          <b>${s.xp} XP</b>
+        </div>`).join('') || '<small>등록된 학생이 없어요.</small>'}
+    </div>
+
+    ${isT() ? `
+      <div class="item" style="overflow-x:auto">
+        <div class="between">
+          <h3>👥 학급 캐릭터 명렬표 (${S.length}명)</h3>
+          <small>모든 학생·학부모는 PIN 없이 캐릭터 클릭만으로 입장합니다</small>
+        </div>
+        <table style="margin-top:8px">
+          <tr><th style="text-align:left">캐릭터 / 이름</th><th>모둠 / 1인 1역</th><th>보유 코인</th><th>연동 학부모</th><th>개별 분석</th></tr>
+          ${S.map(s => {
+            const parents = D.users.filter(u => u.role === 'parent' && u.child_id === s.id);
+            return `
+              <tr>
+                <td style="text-align:left"><b>${esc(s.avatar || '🐣')} ${esc(s.name)}</b></td>
+                <td>${esc(s.team || '-')} / ${esc(s.duty || '-')}</td>
+                <td>🪙 ${s.coins || 0}</td>
+                <td>${parents.map(p => `${esc(p.avatar || '🌷')} ${esc(p.name)}`).join('<br>') || '<small>미연동</small>'}</td>
+                <td><button class="s sm" onclick="openStudentReport('${s.id}')">📊 AI 리포트</button></td>
+              </tr>`;
+          }).join('')}
+        </table>
+      </div>` : ''}`;
+}
+
+// ============================================================================
+// 16. 뷰 10: 알림 센터
+// ============================================================================
+function noti() {
+  if (N.some(n => !n.is_read)) {
+    call('read_notifs').then(() => N.forEach(n => n.is_read = true)).catch(() => {});
+  }
+  return `
+    <div class="item">
+      <div class="between">
+        <h3>🔔 실시간 알림함</h3>
+        <small>최근 50개까지 표시됩니다</small>
+      </div>
+      ${N.map(n => `
+        <div class="subcard between" style="opacity:${n.is_read ? .65 : 1}">
+          <span>${esc(n.body)}</span>
+          <small>${new Date(n.at).toLocaleString('ko-KR')}</small>
+        </div>`).join('') || '<p><small>도착한 알림이 없어요.</small></p>'}
+    </div>`;
+}
+
+const V = { home, board, task, quiz, cal, shop, att, stat, rank, noti };
+
+// ============================================================================
+// 17. 메인 렌더링
+// ============================================================================
+window.render = () => {
+  const a = $('#app');
+  if (!U) {
+    a.innerHTML = landing();
+    return;
+  }
+  const m = me();
+  const myAva = (D.users.find(x => x.id === U.user.id)?.avatar) || U.user.avatar || '🐣';
+  const roleTitle = isT()
+    ? '선생님'
+    : isP()
+    ? `학부모 (자녀: ${esc(m.name)})`
+    : '학생';
+
+  a.innerHTML = `
+    <div class="g between">
+      <div class="row">
+        <span class="logo" onclick="openChangeAvatar()" title="클릭해서 내 캐릭터 바꾸기">${esc(myAva)}</span>
+        <div>
+          <div class="row" style="margin:0">
+            <h2 style="margin:0">${esc(U.user.name)} ${roleTitle}</h2>
+            <button class="s sm" onclick="openChangeAvatar()">캐릭터 변경</button>
+            ${!isT() && m.duty ? `<span class="tag ac">🙋 ${esc(m.duty)}</span>` : ''}
+          </div>
+          <small>${DEMO ? '🚀 20명 학급 체험 모드 (PIN 없는 캐릭터 전환 지원)' : '☁️ 실시간 학급 DB 연결됨 · PIN 없는 원클릭 로그인'}</small>
+        </div>
+      </div>
+      <div class="row">
+        ${isT() ? `<button class="s sm" onclick="openToolkit()">🎯 수업도구</button>` : ''}
+        ${DEMO ? `
+          <button class="${isT() ? 'sm' : 's sm'}" onclick="sw('teacher')">교사</button>
+          <button class="${isS() ? 'sm' : 's sm'}" onclick="sw('student')">학생</button>
+          <button class="${isP() ? 'sm' : 's sm'}" onclick="sw('parent')">학부모</button>
+        ` : ''}
+        ${themeBtn()}
+        <button class="s sm" onclick="out()">캐릭터 전환</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      ${TABS.map(([k, l]) => `
+        <button class="${k === tab ? 'on' : ''}" onclick="tb('${k}')">
+          ${l}${k === 'noti' && unread() ? ` (${unread()})` : ''}
+        </button>`).join('')}
+    </div>
+
+    <div>${V[tab]()}</div>`;
+};
+
+// ============================================================================
+// 18. 20명 학급 원클릭 체험 모드 (DB와 동일한 20명 시드 미러링)
+// ============================================================================
+const SK = {};
+const demoCall = (fn, a = {}) => {
+  const u = U.user;
+  const id = 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  const t = 't1';
+  const now = new Date().toISOString();
+  const F = (k, f) => D[k].find(f);
+  const pushNotif = msg => N.unshift({ id: id + '_n', body: msg, at: now, is_read: false });
+  const addPts = (sid, xp, cn, rsn) => {
+    const st = F('users', x => x.id === sid);
+    if (st) {
+      st.xp = Math.max(0, (st.xp || 0) + xp);
+      st.coins = Math.max(0, (st.coins || 0) + cn);
+    }
+    D.point_logs.unshift({ id: id + '_' + Math.random().toString(36).slice(2, 5), teacher_id: t, student_id: sid, xp_delta: xp, coin_delta: cn, reason: rsn, created_at: now });
+  };
+
+  const m = {
+    login_user: () => {
+      const target = F('users', x => x.id === a.p_user) || ALL_USERS.find(x => x.id === a.p_user);
+      return { token: 'demo', user: target };
+    },
+    signup: () => {
+      const nu = {
+        id, name: a.p_name, role: a.p_role, avatar: a.p_avatar || '🐣',
+        teacher_id: t, child_id: a.p_child_id || null, xp: 0, coins: a.p_role === 'student' ? 50 : 0, team: null, duty: null
+      };
+      D.users.push(nu);
+      ALL_USERS.push(nu);
+      return { token: 'demo', user: nu };
+    },
+    update_avatar: () => {
+      const meU = F('users', x => x.id === u.id);
+      if (meU) meU.avatar = a.p_avatar;
+      u.avatar = a.p_avatar;
+    },
+    post_create: () => {
+      D.posts.unshift({
+        id, teacher_id: t, author_id: u.id, kind: a.p_kind,
+        body: a.p_body, file_url: a.p_file, require_sign: !!a.p_sign, is_pinned: !!a.p_pin,
+        signed_by: [], created_at: now
+      });
+      pushNotif(a.p_kind === 'notice' ? `📢 새 공지 등록: ${a.p_body.slice(0, 24)}` : `❓ ${u.name} 학생 질문 등록`);
+    },
+    post_toggle_pin: () => {
+      const p = F('posts', x => x.id === a.p_post);
+      if (p) p.is_pinned = !p.is_pinned;
+    },
+    reply_post: () => {
+      Object.assign(F('posts', p => p.id === a.p_post), { reply: a.p_reply });
+      pushNotif('💬 질문에 선생님 답변이 등록됐어요');
+    },
+    sign_post: () => {
+      const p = F('posts', x => x.id === a.p_post);
+      if (p && !(p.signed_by || []).some(x => x.parent_id === u.id)) {
+        p.signed_by = [...(p.signed_by || []), { parent_id: u.id, parent_name: u.name, child_id: u.child_id, child_name: nm(u.child_id), at: now }];
+        pushNotif(`✍️ ${nm(u.child_id)} 학부모님이 가정통신문에 서명했어요`);
+      }
+    },
+    task_create: () => {
+      D.tasks.unshift({ id, teacher_id: t, title: a.p_title, description: a.p_desc || '', due: a.p_due, created_at: now });
+      pushNotif(`📝 새 과제 등록: ${a.p_title}`);
+    },
+    submit_task: () => {
+      const ex = F('subs', s => s.task_id === a.p_task && s.student_id === u.id);
+      if (ex) {
+        ex.body = a.p_body;
+        if (a.p_file) ex.file_url = a.p_file;
+      } else {
+        D.subs.push({ task_id: a.p_task, student_id: u.id, teacher_id: t, body: a.p_body, file_url: a.p_file });
+        addPts(u.id, 10, 50, '📝 과제 제출 완료');
+        pushNotif(`📥 ${u.name} 학생이 과제를 제출했어요`);
+      }
+    },
+    grade_sub: () => {
+      const s = F('subs', x => x.task_id === a.p_task && x.student_id === a.p_student);
+      if (s) {
+        if (s.score == null) {
+          if (a.p_score >= 90) addPts(a.p_student, 10, 80, `🌟 과제 우수 성적 (${a.p_score}점)`);
+          else if (a.p_score >= 80) addPts(a.p_student, 5, 40, `🌟 과제 우수 성적 (${a.p_score}점)`);
+        }
+        s.score = a.p_score;
+        s.feedback = a.p_fb;
+        pushNotif(`✅ ${nm(a.p_student)} 학생 과제 채점 완료 (${a.p_score}점)`);
+      }
+    },
+    quiz_create: () => {
+      D.quizzes.unshift({ id, teacher_id: t, title: a.p_title, time_limit: a.p_limit || 0, due: a.p_due || null, created_at: now });
+      a.p_items.forEach((q, i) => {
+        const qid = id + '_' + i;
+        D.qq.push({ id: qid, quiz_id: id, teacher_id: t, qtype: q.qtype || 'mc', body: q.body, opts: q.opts || [], explain: q.explain || '', sort_order: i + 1 });
+        SK[qid] = q.answer;
+      });
+    },
+    take_quiz: () => {
+      if (!a.p_clinic && D.attempts.some(x => x.quiz_id === a.p_quiz && x.student_id === u.id)) {
+        throw Error('이미 응시 완료한 퀴즈예요. 오답 클리닉을 이용해 주세요');
+      }
+      const qs = D.qq.filter(q => q.quiz_id === a.p_quiz && (!a.p_clinic || (a.p_ans && a.p_ans[q.id] !== undefined)));
+      let sc = 0;
+      const details = [];
+      const wrong_ids = [];
+      qs.forEach(q => {
+        const ua = String(a.p_ans?.[q.id] || '').trim();
+        const ca = String(SK[q.id] || '').trim();
+        const ok = q.qtype === 'short'
+          ? ua.replace(/\s+/g, '').toLowerCase() === ca.replace(/\s+/g, '').toLowerCase()
+          : ua.toLowerCase() === ca.toLowerCase();
+        if (ok) sc++;
+        else wrong_ids.push(q.id);
+        details.push({ qid: q.id, qtype: q.qtype, body: q.body, user_ans: ua, correct_ans: ca, is_correct: ok, explain: q.explain || '' });
+      });
+      if (!a.p_clinic) {
+        D.attempts.push({ quiz_id: a.p_quiz, student_id: u.id, teacher_id: t, score: sc, total: qs.length, tab_leaves: a.p_leaves || 0, wrong_ids });
+        if (sc > 0) addPts(u.id, sc * 3, sc * 15, `🧠 퀴즈 정답 (${sc}/${qs.length})`);
+      } else if (sc > 0) {
+        addPts(u.id, sc * 2, sc * 10, '🩺 오답 클리닉 복습 완료');
+      }
+      return { score: sc, total: qs.length, details, wrong_ids };
+    },
+    check_in: () => {
+      if (D.checkins.some(c => c.student_id === u.id && c.day === today())) throw Error('오늘 이미 출석했어요');
+      D.checkins.push({ student_id: u.id, teacher_id: t, day: today() });
+      addPts(u.id, 5, 30, '✅ 일일 출석 체크');
+    },
+    slot_add: () => D.slots.push({ id, teacher_id: t, label: a.p_label, slot_date: a.p_date || null, target: a.p_target || 'all', student_id: null, topic: '', note: '' }),
+    slot_book: () => {
+      const s = F('slots', x => x.id === a.p_slot);
+      if (!s || s.student_id) throw Error('이미 마감된 시간이에요');
+      s.student_id = me().id;
+      s.booked_by = u.id;
+      s.topic = a.p_topic || '';
+      s.note = a.p_note || '';
+      pushNotif(`📅 새 상담 예약: ${s.label} (${u.name})`);
+    },
+    slot_cancel: () => {
+      const s = F('slots', x => x.id === a.p_slot || x.student_id === me().id);
+      if (s) Object.assign(s, { student_id: null, booked_by: null, topic: '', note: '' });
+    },
+    shop_create: () => D.shop_items.push({ id, teacher_id: t, title: a.p_title, icon: a.p_icon, price: a.p_price, stock: a.p_stock }),
+    shop_restock: () => {
+      const it = F('shop_items', x => x.id === a.p_item);
+      if (it) it.stock = Math.max(0, it.stock + (a.p_delta || 5));
+    },
+    shop_buy: () => {
+      const it = F('shop_items', x => x.id === a.p_item);
+      if (!it || it.stock <= 0) throw Error('품절된 상품이에요');
+      if ((u.coins || 0) < it.price) throw Error('학급 코인이 부족해요');
+      it.stock--;
+      addPts(u.id, 0, -it.price, `🛒 상점 구매: ${it.title}`);
+      D.coupons.unshift({ id, teacher_id: t, student_id: u.id, item_id: it.id, title: it.title, icon: it.icon, status: 'owned', created_at: now });
+    },
+    coupon_use: () => {
+      const c = F('coupons', x => x.id === a.p_coupon);
+      if (c) {
+        c.status = 'requested';
+        pushNotif(`🎟️ ${u.name} 학생이 [${c.title}] 쿠폰 사용을 요청했어요`);
+      }
+    },
+    coupon_approve: () => {
+      const c = F('coupons', x => x.id === a.p_coupon);
+      if (c) c.status = a.p_ok ? 'used' : 'owned';
+    },
+    bonus_grant: () => {
+      addPts(a.p_student, a.p_xp, a.p_coins, `🎁 ${a.p_reason}`);
+      pushNotif(`🎁 ${nm(a.p_student)} 학생에게 보너스 지급 완료`);
+    },
+    poll_create: () => D.polls.unshift({ id, teacher_id: t, question: a.p_question, options: a.p_options, votes: {}, is_closed: false }),
+    poll_vote: () => {
+      const pl = F('polls', x => x.id === a.p_poll);
+      if (pl && !pl.is_closed) pl.votes[u.id] = a.p_idx;
+    },
+    poll_close: () => {
+      const pl = F('polls', x => x.id === a.p_poll);
+      if (pl) pl.is_closed = true;
+    },
+    team_assign: () => {
+      Object.entries(a.p_map || {}).forEach(([sid, tm]) => {
+        const st = F('users', x => x.id === sid);
+        if (st) st.team = tm || null;
+      });
+    },
+    duty_assign: () => {
+      Object.entries(a.p_map || {}).forEach(([sid, dt]) => {
+        const st = F('users', x => x.id === sid);
+        if (st) st.duty = dt || null;
+      });
+    },
+    item_delete: () => {
+      D[a.p_kind] = D[a.p_kind].filter(x => x.id !== a.p_id);
+      if (a.p_kind === 'tasks') D.subs = D.subs.filter(x => x.task_id !== a.p_id);
+      if (a.p_kind === 'quizzes') {
+        D.qq = D.qq.filter(x => x.quiz_id !== a.p_id);
+        D.attempts = D.attempts.filter(x => x.quiz_id !== a.p_id);
+      }
+    },
+    item_edit: () => {
+      const x = F(a.p_kind, o => o.id === a.p_id);
+      if (!x) return;
+      if (a.p_kind === 'posts') x.body = a.p_text;
+      else if (a.p_kind === 'tasks') Object.assign(x, { title: a.p_text, due: a.p_date, description: a.p_extra ?? x.description });
+      else if (a.p_kind === 'slots') Object.assign(x, { label: a.p_text, slot_date: a.p_date ?? x.slot_date, target: a.p_extra || x.target });
+    },
+    send_nudge: () => pushNotif(`🔔 발송 완료 (${a.p_targets.length}명 대상): ${a.p_msg}`),
+    my_notifs: () => N,
+    read_notifs: () => 0
+  };
+  return m[fn]?.();
+};
+
+window.sw = r => {
+  stopQuizTimer();
+  taking = null;
+  quizResult = null;
+  U = { token: 'demo', user: D.users.find(x => x.role === r) };
+  render();
+};
+
+window.demo = () => {
+  DEMO = true;
+  const dy = n => new Date(Date.now() + 9 * 36e5 - n * 864e5).toISOString().slice(0, 10);
+  const names20 = [
+    ['김민준','🦊','칠판 지우개',185,420],['이서연','🐰','우유 당번',170,380],
+    ['박도윤','🐻','에너지 지킴이',155,310],['최지우','🐱','도서 정리',150,290],
+    ['정하준','🐶','알림장 도우미',140,260],['강서윤','🐼','환경 지킴이',135,250],
+    ['조예준','🐯','급식 도우미',125,230],['윤지아','🐨','체육 용품 정리',120,210],
+    ['장시우','🦁','태블릿 충전',115,200],['임하은','🐧','분리수거 도우미',110,195],
+    ['한주원','🐸','화분 물주기',100,180],['오수빈','🐥','창문 환기 지킴이',95,170],
+    ['서지호','🦖','줄세우기 도우미',90,160],['신채원','🦄','학습지 배부',85,150],
+    ['권도현','🐬','우산꽂이 정리',80,140],['황소율','🦉','교실 문단속',75,130],
+    ['안건우','🐢','청소 도구함 정리',65,115],['송다은','🐿️','사물함 점검',60,105],
+    ['유현우','🐳','칠판 자석 정리',50,90],['홍지민','🦔','보건실 동행 도우미',45,80]
+  ];
+  const st = names20.map(([n, avt, dt, xp, cn], i) => ({
+    id: 's' + i, name: n, role: 'student', avatar: avt, teacher_id: 't1',
+    xp, coins: cn, team: `${(i % 4) + 1}모둠`, duty: dt
+  }));
+
+  D = {
+    users: [
+      { id: 't1', name: '김선생', role: 'teacher', avatar: '👩‍🏫', xp: 0, coins: 0 },
+      ...st,
+      { id: 'p1', name: '민준어머님', role: 'parent', avatar: '🌷', teacher_id: 't1', child_id: 's0', xp: 0, coins: 0 },
+      { id: 'p2', name: '서연어머님', role: 'parent', avatar: '🌻', teacher_id: 't1', child_id: 's1', xp: 0, coins: 0 }
+    ],
+    posts: [
+      { id: 'a1', teacher_id: 't1', author_id: 't1', kind: 'notice', body: '[가정통신문] 이번 주 금요일 겨울 현장체험학습 안전 안내문입니다. 학부모님께서는 내용을 확인하시고 전자서명을 완료해 주세요!', require_sign: true, is_pinned: true, signed_by: [{ parent_id: 'p2', parent_name: '서연어머님', child_id: 's1', child_name: '이서연', at: new Date().toISOString() }], created_at: dy(0) },
+      { id: 'a2', teacher_id: 't1', author_id: 's1', kind: 'qna', body: '선생님, 영어 가족 소개 과제는 공책에 먼저 쓴 뒤 사진으로 올려도 되나요?', reply: '물론이죠 서연아! 공책에 정성껏 쓴 뒤 사진으로 첨부하거나 직접 입력해도 모두 인정됩니다 😊', is_pinned: false, created_at: dy(0) }
+    ],
+    tasks: [
+      { id: 'k1', teacher_id: 't1', title: '가족 소개 영어 3문장 쓰기', description: '배운 표현(She is / He is)을 활용해 가족을 소개해 보세요.', due: dy(-1), created_at: dy(1) },
+      { id: 'k2', teacher_id: 't1', title: '우리 고장 문화유산 조사 보고서', description: '모둠별로 정한 지역 문화유산의 특징과 보존 방법을 정리하세요.', due: dy(-3), created_at: dy(2) }
+    ],
+    subs: [
+      { task_id: 'k1', student_id: 's0', teacher_id: 't1', body: 'She is my mom. She is kind. I love my family!', score: 98, feedback: '문장 부호와 대소문자 규칙까지 완벽하게 지켜 작성했습니다!' },
+      { task_id: 'k1', student_id: 's1', teacher_id: 't1', body: 'He is my dad. He is tall and funny. We play badminton.', score: 95, feedback: '가족과의 즐거운 활동까지 자연스럽게 잘 표현했어요!' },
+      { task_id: 'k1', student_id: 's2', teacher_id: 't1', body: 'She is my sister. She likes drawing pictures.' }
+    ],
+    quizzes: [
+      { id: 'z1', teacher_id: 't1', title: '6단원 핵심 개념 혼합 퀴즈', time_limit: 180, due: dy(0), created_at: dy(0) }
+    ],
+    qq: [
+      { id: 'q1', quiz_id: 'z1', teacher_id: 't1', qtype: 'mc', body: '다음 중 "어머니"를 뜻하는 영어 단어는?', opts: ['mom', 'dad', 'brother', 'sister'], explain: 'mom은 어머니, dad는 아버지를 뜻합니다.', sort_order: 1 },
+      { id: 'q2', quiz_id: 'z1', teacher_id: 't1', qtype: 'ox', body: '"She is my brother."는 문법적으로 자연스러운 문장이다.', opts: ['O', 'X'], explain: 'brother(남동생/형)에는 He를 사용해야 합니다.', sort_order: 2 },
+      { id: 'q3', quiz_id: 'z1', teacher_id: 't1', qtype: 'short', body: '얼룩말을 뜻하는 영단어 "zebra"의 첫 글자 알파벳은?', opts: [], explain: 'zebra는 알파벳 z로 시작합니다.', sort_order: 3 }
+    ],
+    attempts: [
+      { quiz_id: 'z1', student_id: 's1', teacher_id: 't1', score: 2, total: 3, tab_leaves: 0, wrong_ids: ['q2'] }
+    ],
+    checkins: st.flatMap((s, i) => [0, 1, 2, 3, 4, 5, 6].filter(d => !(d === 0 && i >= 17)).map(d => ({ student_id: s.id, teacher_id: 't1', day: dy(d) }))),
+    slots: [
+      { id: 'l1', teacher_id: 't1', label: `${today().slice(5).replace('-', '/')} 14:30`, slot_date: today(), target: 'parent', student_id: 's0', topic: '학습 및 과제 지도', note: '겨울방학 중 영어 독서 습관 형성 상담 희망' },
+      { id: 'l2', teacher_id: 't1', label: `${today().slice(5).replace('-', '/')} 15:00`, slot_date: today(), target: 'parent', student_id: null, topic: '', note: '' },
+      { id: 'l3', teacher_id: 't1', label: `${today().slice(5).replace('-', '/')} 15:30`, slot_date: today(), target: 'student', student_id: null, topic: '', note: '' }
+    ],
+    shop_items: [
+      { id: 'sh1', teacher_id: 't1', title: '급식 우선 줄서기 권', icon: '🍱', price: 150, stock: 8 },
+      { id: 'sh2', teacher_id: 't1', title: '원하는 자리 1일 선택권', icon: '💺', price: 250, stock: 5 },
+      { id: 'sh3', teacher_id: 't1', title: '숙제 1회 면제 패스권', icon: '🎟️', price: 400, stock: 3 }
+    ],
+    coupons: [
+      { id: 'cp1', teacher_id: 't1', student_id: 's0', item_id: 'sh1', title: '급식 우선 줄서기 권', icon: '🍱', status: 'requested', created_at: dy(0) }
+    ],
+    point_logs: [
+      { id: 'lg1', teacher_id: 't1', student_id: 's0', xp_delta: 10, coin_delta: 80, reason: '🌟 과제 우수 성적 (98점)', created_at: dy(0) },
+      { id: 'lg2', teacher_id: 't1', student_id: 's0', xp_delta: 5, coin_delta: 30, reason: '✅ 일일 출석 체크', created_at: dy(0) }
+    ],
+    polls: [
+      { id: 'pl1', teacher_id: 't1', question: '이번 주 금요일 학급 자치 시간 활동 투표!', options: ['학급 보드게임 대회', '운동장 피구 리그전', '학급 영화 감상'], votes: { s0: 0, s1: 1, s2: 0, s3: 1 }, is_closed: false }
+    ]
+  };
+  ALL_USERS = [...D.users];
+  SK.q1 = 'mom';
+  SK.q2 = 'X';
+  SK.q3 = 'z';
+  N = [
+    { body: '📢 새 공지: 현장체험학습 안전 안내문 (전자서명 필요)', at: new Date().toISOString(), is_read: false },
+    { body: '📝 새 과제 등록: 가족 소개 영어 3문장 쓰기', at: new Date().toISOString(), is_read: true }
+  ];
+  tab = 'home';
+  sw('teacher');
+};
+
+load(true);
+loadN();
+</script>
+</body>
+</html>
